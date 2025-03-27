@@ -1,0 +1,12 @@
+# Macro to run the cosmic ray simulation with 10,000 protons
+
+# Set random seed
+/random/setSeeds 1234 5678
+
+# Set verbosity
+/run/verbose 1
+/event/verbose 0
+/tracking/verbose 0
+
+# Run 10000 proton events
+/run/beamOn 10000

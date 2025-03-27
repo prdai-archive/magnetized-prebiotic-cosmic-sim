@@ -96,8 +96,7 @@ ipython_config.py
 
 # UV
 #   Similar to Pipfile.lock, it is generally recommended to include uv.lock in version control.
-#   This is especially recommended for binary packages to ensure reproducibility, and is more
-#   commonly ignored for libraries.
+#   For more information, see https://github.com/astral-sh/uv.
 #uv.lock
 
 # poetry
@@ -172,3 +171,9 @@ cython_debug/
 
 # PyPI configuration file
 .pypirc
+archive/
+.history/
+
+# Keep logs directory structure but not log files
+logs/*
+!logs/.gitkeep

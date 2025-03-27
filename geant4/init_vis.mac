@@ -1,0 +1,12 @@
+# Macro file for the initialization of visualization
+# This file is executed when the UI session starts
+
+# Use these visualization commands if needed
+/vis/open OGL 600x600-0+0
+/vis/viewer/set/autoRefresh true
+/vis/verbose errors
+/vis/drawVolume
+/vis/viewer/set/viewpointThetaPhi 45 45
+/vis/viewer/zoom 1.0
+/vis/scene/add/trajectories rich
+/vis/scene/endOfEventAction accumulate
