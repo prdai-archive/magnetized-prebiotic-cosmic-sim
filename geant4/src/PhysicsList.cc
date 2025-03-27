@@ -14,19 +14,12 @@
 PhysicsList::PhysicsList()
     : G4VModularPhysicsList()
 {
-    // Initialize with the reference physics list
-    G4PhysListFactory factory;
-    G4VModularPhysicsList *physList = factory.GetReferencePhysList("FTFP_BERT");
+    // Initialize with the reference physics list (FTFP_BERT)
+    // Register the standard physics processes directly instead of trying
+    // to copy from an existing list
 
-    // Copy the physics constructors from the reference list
-    for (G4int i = 0; i < physList->GetPhysicsListSize(); ++i)
-    {
-        G4VPhysicsConstructor *elem = const_cast<G4VPhysicsConstructor *>(physList->GetPhysics(i));
-        if (elem)
-        {
-            RegisterPhysics(elem);
-        }
-    }
+    // Register EM physics
+    RegisterPhysics(new G4EmStandardPhysics());
 
     // Register low-energy EM physics for accurate ionization
     RegisterPhysics(new G4EmLivermorePhysics());
@@ -34,8 +27,18 @@ PhysicsList::PhysicsList()
     // Add decay physics for any unstable particles
     RegisterPhysics(new G4DecayPhysics());
 
-    // Optional: add additional physics as needed
-    // RegisterPhysics(new G4HadronElasticPhysics());
+    // Add hadronic physics
+    RegisterPhysics(new G4HadronElasticPhysics());
+    RegisterPhysics(new G4HadronInelasticQBBC());
+
+    // Add ion physics
+    RegisterPhysics(new G4IonPhysics());
+
+    // Add stopping physics
+    RegisterPhysics(new G4StoppingPhysics());
+
+    // Add extra EM physics (gamma nuclear, muon nuclear, etc.)
+    RegisterPhysics(new G4EmExtraPhysics());
 
     SetVerboseLevel(1);
 }

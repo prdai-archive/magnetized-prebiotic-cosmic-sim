@@ -1,10 +1,6 @@
 #include "DetectorConstruction.hh"
 #include "PhysicsList.hh"
-#include "PrimaryGeneratorAction.hh"
-#include "RunAction.hh"
-#include "EventAction.hh"
-#include "SteppingAction.hh"
-
+#include "ActionInitialization.hh"
 #include "G4RunManagerFactory.hh"
 #include "G4UImanager.hh"
 #include "G4UIcommand.hh"
@@ -68,20 +64,8 @@ int main(int argc, char **argv)
     runManager->SetUserInitialization(new DetectorConstruction(enableMagField));
     runManager->SetUserInitialization(new PhysicsList());
 
-    // Set primary generator action
-    auto primaryGenerator = new PrimaryGeneratorAction();
-    primaryGenerator->SetEnergy(energy);
-    runManager->SetUserAction(primaryGenerator);
-
-    // Set user actions
-    auto runAction = new RunAction();
-    runManager->SetUserAction(runAction);
-
-    auto eventAction = new EventAction(runAction);
-    runManager->SetUserAction(eventAction);
-
-    auto steppingAction = new SteppingAction(runAction);
-    runManager->SetUserAction(steppingAction);
+    // Set user action initialization with primary energy parameter
+    runManager->SetUserInitialization(new ActionInitialization(energy));
 
     // Initialize G4 kernel
     runManager->Initialize();
