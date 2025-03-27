@@ -1,52 +1,58 @@
 #include "PhysicsList.hh"
 
 #include "G4EmLivermorePhysics.hh"
-#include "G4EmStandardPhysics.hh"
 #include "G4EmExtraPhysics.hh"
 #include "G4DecayPhysics.hh"
 #include "G4HadronElasticPhysics.hh"
 #include "G4HadronInelasticQBBC.hh"
+#include "G4HadronPhysicsQGSP_BERT.hh"
 #include "G4IonPhysics.hh"
 #include "G4StoppingPhysics.hh"
 #include "G4SystemOfUnits.hh"
+#include "G4UnitsTable.hh" // Added for G4BestUnit
 
-// Physics list constructor
+// Physics list constructor - following the revised plan requirements
 PhysicsList::PhysicsList()
     : G4VModularPhysicsList()
 {
-    // Set the default cut value to a small value for good electrons tracking
-    defaultCutValue = 0.1 * mm;
+    G4int verboseLevel = 1;
+    SetVerboseLevel(verboseLevel);
 
-    // Use FTFP_BERT base physics processes - standard hadronic processes
-    // for high-energy cosmic ray interactions
-    RegisterPhysics(new G4HadronElasticPhysics());
-    RegisterPhysics(new G4HadronInelasticQBBC());
-    RegisterPhysics(new G4IonPhysics());
-    RegisterPhysics(new G4StoppingPhysics());
+    // Set default cut value for all particle types
+    // A lower cut means more accurate tracking but slower simulation
+    defaultCutValue = 0.01 * mm;
 
-    // EM Physics - use Livermore low-energy EM physics
-    // which provides better accuracy for low-energy electrons down to ~250 eV
-    RegisterPhysics(new G4EmLivermorePhysics());
+    // Use QGSP_BERT hadronic physics as required for cosmic ray simulations
+    RegisterPhysics(new G4HadronPhysicsQGSP_BERT());
+    RegisterPhysics(new G4HadronElasticPhysics(verboseLevel));
+    RegisterPhysics(new G4IonPhysics(verboseLevel));
+    RegisterPhysics(new G4StoppingPhysics(verboseLevel));
 
-    // Add EM extra physics (gamma-nuclear, muon-nuclear)
-    RegisterPhysics(new G4EmExtraPhysics());
+    // EM Physics - use Livermore low-energy EM physics for accurate
+    // ionization tracking down to ~250 eV as specified in the requirements
+    RegisterPhysics(new G4EmLivermorePhysics(verboseLevel));
 
-    // Add decay physics for unstable particles
-    RegisterPhysics(new G4DecayPhysics());
+    // Add EM extra physics (gamma-nuclear, muon-nuclear, etc.)
+    RegisterPhysics(new G4EmExtraPhysics(verboseLevel));
 
-    SetVerboseLevel(1);
+    // Add decay physics for unstable particles (pions, muons)
+    RegisterPhysics(new G4DecayPhysics(verboseLevel));
 }
 
 PhysicsList::~PhysicsList()
 {
+    // Nothing to do here
 }
 
 void PhysicsList::SetCuts()
 {
     // Set production cuts for particles
-    // Lower cuts mean more accurate tracking but slower simulation
+    // Lower cuts mean more accurate tracking of secondaries
     SetCutValue(0.1 * mm, "gamma");
-    SetCutValue(0.01 * mm, "e-");
+    SetCutValue(0.01 * mm, "e-"); // Smaller cut for electrons for accurate ionization
     SetCutValue(0.01 * mm, "e+");
     SetCutValue(0.1 * mm, "proton");
+
+    G4cout << "PhysicsList::SetCuts:";
+    G4cout << " CutLength : " << G4BestUnit(defaultCutValue, "Length") << G4endl;
 }

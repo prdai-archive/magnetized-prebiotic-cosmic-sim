@@ -12,54 +12,54 @@ RunAction::RunAction()
       fOutputFilename("prebioticCosmic")
 {
     // Create analysis manager
-    G4AnalysisManager *analysisManager = G4AnalysisManager::Instance();
+    auto analysisManager = G4AnalysisManager::Instance();
+
+    // Set output format to ROOT
     analysisManager->SetVerboseLevel(1);
 
-    // Default file format is ROOT
-    // Can be changed to CSV or other formats if needed
+    // Create histograms for tracking ionization and energy deposition by altitude
 
-    // Create histograms
-    // Altitude distribution of ionization events (in km)
-    analysisManager->CreateH1("IonAltitude", "Ionization altitude distribution", 100, -5, 5);
+    // Histogram for ionization altitude distribution (-5 to 5 km range)
+    analysisManager->CreateH1("IonAltitude", "Ionization altitude distribution", 100, -5.0, 5.0);
 
-    // Specialized ionization histograms
-    analysisManager->CreateH1("PrebioticIonAltitude", "Prebiotic Air ionization events", 100, -5, 5);
+    // Specialized histogram for ionizations in prebiotic atmosphere
+    analysisManager->CreateH1("PrebioticIonAltitude", "Prebiotic Air ionization events", 100, -5.0, 5.0);
 
     // 2D histogram for energy deposition vs altitude
     analysisManager->CreateH2("EnergyVsAlt", "Energy deposition vs altitude",
-                              100, -5, 5,    // altitude in km
-                              100, 0, 1000); // energy in keV
+                              100, -5.0, 5.0,    // altitude in km
+                              100, 0.0, 1000.0); // energy in keV
 
-    // Ntuple for detailed event tracking
+    // Create ntuple for detailed ionization data
     analysisManager->CreateNtuple("IonizationEvents", "Ionization Data");
     analysisManager->CreateNtupleDColumn("EventID");
-    analysisManager->CreateNtupleDColumn("X");
-    analysisManager->CreateNtupleDColumn("Y");
-    analysisManager->CreateNtupleDColumn("Z");
-    analysisManager->CreateNtupleDColumn("Energy");
-    analysisManager->CreateNtupleIColumn("ParticleID");
-    analysisManager->CreateNtupleIColumn("MaterialID");
-    analysisManager->CreateNtupleIColumn("ProcessID");
+    analysisManager->CreateNtupleDColumn("X_m");      // X position in meters
+    analysisManager->CreateNtupleDColumn("Y_m");      // Y position in meters
+    analysisManager->CreateNtupleDColumn("Z_m");      // Z position (altitude) in meters
+    analysisManager->CreateNtupleDColumn("Edep_keV"); // Energy deposition in keV
     analysisManager->FinishNtuple();
 }
 
 RunAction::~RunAction()
 {
-    delete G4AnalysisManager::Instance();
+    // We shouldn't delete the G4AnalysisManager here, as it's a singleton
 }
 
 void RunAction::BeginOfRunAction(const G4Run *run)
 {
+    // Inform the runManager to save random number seed
+    G4RunManager::GetRunManager()->SetRandomNumberStore(false);
+
     // Get analysis manager
-    G4AnalysisManager *analysisManager = G4AnalysisManager::Instance();
+    auto analysisManager = G4AnalysisManager::Instance();
 
-    // Check if field is enabled and append to filename accordingly
+    // Check if magnetic field is enabled and append to filename
     const DetectorConstruction *detConstruction =
-        static_cast<const DetectorConstruction *>(G4RunManager::GetRunManager()
-                                                      ->GetUserDetectorConstruction());
-    G4bool fieldEnabled = detConstruction->GetMagField();
+        static_cast<const DetectorConstruction *>(G4RunManager::GetRunManager()->GetUserDetectorConstruction());
 
+    G4bool fieldEnabled = detConstruction->GetMagField();
     G4String filename = fOutputFilename;
+
     if (fieldEnabled)
     {
         filename += "_field";
@@ -70,24 +70,30 @@ void RunAction::BeginOfRunAction(const G4Run *run)
     }
     filename += ".root";
 
-    // Open output file
+    // Open output file with appropriate name
     analysisManager->OpenFile(filename);
+
+    // Print run start information
+    G4int runID = run->GetRunID();
+    G4cout << "--- Run " << runID << " start with magnetic field "
+           << (fieldEnabled ? "enabled" : "disabled") << " ---" << G4endl;
 }
 
 void RunAction::EndOfRunAction(const G4Run *run)
 {
     // Get analysis manager
-    G4AnalysisManager *analysisManager = G4AnalysisManager::Instance();
+    auto analysisManager = G4AnalysisManager::Instance();
 
-    // Print some output
+    // Number of events in this run
     G4int nEvents = run->GetNumberOfEvent();
     if (nEvents == 0)
         return;
 
-    G4cout << "--------------------End of Run---------------------" << G4endl;
-    G4cout << " The run had " << nEvents << " events" << G4endl;
+    // Print end-of-run statistics
+    G4cout << "--- End of Run ---" << G4endl;
+    G4cout << "Number of events processed: " << nEvents << G4endl;
 
-    // Save histograms
+    // Save histograms and ntuple
     analysisManager->Write();
     analysisManager->CloseFile();
 }

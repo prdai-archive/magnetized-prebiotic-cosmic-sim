@@ -17,12 +17,12 @@ EventAction::~EventAction()
 
 void EventAction::BeginOfEventAction(const G4Event *event)
 {
-    // Nothing to do at beginning of event for now
+    // Nothing special needed at the beginning of each event
 }
 
 void EventAction::EndOfEventAction(const G4Event *event)
 {
-    // Print progress for every 100 events
+    // Print progress for large runs
     G4int eventID = event->GetEventID();
     if (eventID % 100 == 0)
     {

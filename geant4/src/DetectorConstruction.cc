@@ -1,6 +1,5 @@
 #include "DetectorConstruction.hh"
 
-#include "G4RunManager.hh"
 #include "G4NistManager.hh"
 #include "G4Box.hh"
 #include "G4LogicalVolume.hh"
@@ -9,7 +8,9 @@
 #include "G4UniformMagField.hh"
 #include "G4FieldManager.hh"
 #include "G4TransportationManager.hh"
-#include "G4SDManager.hh"
+#include "G4ChordFinder.hh"
+#include "G4Element.hh"
+#include "G4UnitsTable.hh" // Added for G4BestUnit
 
 DetectorConstruction::DetectorConstruction(G4bool enableMagField)
     : G4VUserDetectorConstruction(),
@@ -20,8 +21,9 @@ DetectorConstruction::DetectorConstruction(G4bool enableMagField)
       fFieldMgr(nullptr),
       fMagField(nullptr),
       fEnableMagField(enableMagField),
-      fMagFieldStrength(10.0 * tesla * 1e-6) // Use tesla with conversion instead of microtesla
+      fMagFieldStrength(10.0 * tesla * 1e-6) // 10 μT as specified in the requirements
 {
+    DefineMaterials();
 }
 
 DetectorConstruction::~DetectorConstruction()
@@ -30,29 +32,40 @@ DetectorConstruction::~DetectorConstruction()
     delete fFieldMgr;
 }
 
-G4VPhysicalVolume *DetectorConstruction::Construct()
-{
-    DefineMaterials();
-    return ConstructAtmosphere();
-}
-
 void DetectorConstruction::DefineMaterials()
 {
-    // Get materials from NIST database
     G4NistManager *nist = G4NistManager::Instance();
 
-    // Define the three main gases in our prebiotic atmosphere
+    // Get materials from NIST database
     fN2 = nist->FindOrBuildMaterial("G4_NITROGEN");
     fCO2 = nist->FindOrBuildMaterial("G4_CARBON_DIOXIDE");
     fCH4 = nist->FindOrBuildMaterial("G4_METHANE");
 
-    // Define the prebiotic atmosphere composition
-    // Using a density representing ~0.1 atm at around 30km altitude
+    // Define early Earth atmosphere with 80% N₂, 15% CO₂, and 5% CH₄
+    // Pressure: 0.1 atm (≈1.01×10⁴ Pa)
+    // Temperature: ~230 K
+    // Density: ~1.5×10⁻⁴ g/cm³
     G4double density = 1.5e-4 * g / cm3;
-    fEarlyAtmo = new G4Material("PrebioticAir", density, 3);
-    fEarlyAtmo->AddMaterial(fN2, 0.80);  // 80% Nitrogen
-    fEarlyAtmo->AddMaterial(fCO2, 0.15); // 15% Carbon Dioxide
-    fEarlyAtmo->AddMaterial(fCH4, 0.05); // 5% Methane
+    G4double temperature = 230.0 * kelvin;
+    G4double pressure = 0.1 * atmosphere;
+
+    fEarlyAtmo = new G4Material("PrebioticAir", density, 3, kStateGas, temperature, pressure);
+    fEarlyAtmo->AddMaterial(fN2, 0.80);  // 80% Nitrogen by volume
+    fEarlyAtmo->AddMaterial(fCO2, 0.15); // 15% Carbon Dioxide by volume
+    fEarlyAtmo->AddMaterial(fCH4, 0.05); // 5% Methane by volume
+
+    // Print material information
+    G4cout << "Created early Earth atmosphere material:" << G4endl;
+    G4cout << "  " << fEarlyAtmo->GetName()
+           << ", density: " << G4BestUnit(fEarlyAtmo->GetDensity(), "Volumic Mass")
+           << ", temperature: " << G4BestUnit(temperature, "Temperature")
+           << ", pressure: " << G4BestUnit(pressure, "Pressure") << G4endl;
+}
+
+G4VPhysicalVolume *DetectorConstruction::Construct()
+{
+    // Create the world volume
+    return ConstructAtmosphere();
 }
 
 G4VPhysicalVolume *DetectorConstruction::ConstructAtmosphere()
@@ -75,16 +88,24 @@ G4VPhysicalVolume *DetectorConstruction::ConstructAtmosphere()
     // Add magnetic field if enabled
     if (fEnableMagField)
     {
-        // Define a uniform magnetic field along Z axis (vertical)
+        // Define a uniform magnetic field along Z axis (vertical upward)
+        // This matches the revised plan with field along +z and protons along -z
         G4ThreeVector fieldVector(0.0, 0.0, fMagFieldStrength);
         fMagField = new G4UniformMagField(fieldVector);
 
-        // Create field manager and associate it with the logical volume
+        // Create field manager with appropriate integrator for accurate field navigation
         fFieldMgr = new G4FieldManager(fMagField);
+
+        // Add a chord finder with appropriate parameters
+        G4double minStep = 0.01 * mm; // Minimum step for integration
+        G4ChordFinder *chordFinder = new G4ChordFinder(fMagField, minStep);
+        fFieldMgr->SetChordFinder(chordFinder);
+
+        // Associate the field manager with the logical volume
         worldLV->SetFieldManager(fFieldMgr, true);
 
         G4cout << "Magnetic field enabled: " << fMagFieldStrength / (tesla * 1e-6)
-               << " μT along Z axis" << G4endl;
+               << " μT along +Z axis (upward)" << G4endl;
     }
     else
     {

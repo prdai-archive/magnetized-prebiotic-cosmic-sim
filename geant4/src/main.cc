@@ -1,116 +1,122 @@
 #include "DetectorConstruction.hh"
-#include "PhysicsList.hh"
 #include "ActionInitialization.hh"
-#include "G4RunManagerFactory.hh"
+#include "PhysicsList.hh"
+
+#include "G4RunManager.hh" // Single-threaded run manager
 #include "G4UImanager.hh"
-#include "G4UIcommand.hh"
 #include "G4VisExecutive.hh"
 #include "G4UIExecutive.hh"
 #include "G4SystemOfUnits.hh"
+#include "Randomize.hh"
 
-// Function to print usage instructions
-void PrintUsage()
-{
-    G4cerr << "Usage: prebioticCosmic [options] [macro]" << G4endl;
-    G4cerr << "Options:" << G4endl;
-    G4cerr << "  -m   Enable magnetic field (default: disabled)" << G4endl;
-    G4cerr << "  -e   Set primary proton energy in MeV (default: 100 MeV)" << G4endl;
-    G4cerr << "  -h   Show this help message" << G4endl;
-}
+// Add this include for explicit thread control
+#include "G4Threading.hh"
+
+#include <getopt.h>
 
 int main(int argc, char **argv)
 {
-    // Parse command line arguments
-    G4bool enableUI = false;
-    G4bool enableVis = false;
-    G4bool enableMagField = false;
-    G4double energy = 100.0 * MeV;
+    // Command line options
+    double energy = 100.0; // Default energy in MeV
+    int nEvents = 1000;    // Default number of events
+    bool enableVis = false;
+    bool enableMagField = false;
     G4String macroFile = "";
 
-    for (G4int i = 1; i < argc; i++)
+    // Process command line options
+    int opt;
+    while ((opt = getopt(argc, argv, "e:n:vbm:")) != -1)
     {
-        if (G4String(argv[i]) == "-m")
+        switch (opt)
         {
-            enableMagField = true;
-        }
-        else if (G4String(argv[i]) == "-e" && i + 1 < argc)
-        {
-            energy = G4UIcommand::ConvertToDouble(argv[++i]) * MeV;
-        }
-        else if (G4String(argv[i]) == "-h")
-        {
-            PrintUsage();
-            return 0;
-        }
-        else if (G4String(argv[i]) == "-ui")
-        {
-            enableUI = true;
-        }
-        else
-        {
-            // Assume it's a macro filename
-            macroFile = argv[i];
+        case 'e':
+            energy = atof(optarg);
+            break;
+        case 'n':
+            nEvents = atoi(optarg);
+            break;
+        case 'v':
+            enableVis = true;
+            break;
+        case 'b':
+            // When -b flag is provided, also use the next argument as the macro file
+            if (optind < argc && argv[optind][0] != '-')
+            {
+                macroFile = argv[optind++];
+            }
+            break;
+        case 'm':
+            enableMagField = atoi(optarg) != 0;
+            break;
+        default:
+            fprintf(stderr, "Usage: %s [-e energy(MeV)] [-n events] [-v] [-b macro] [-m magField(0/1)]\n", argv[0]);
+            return 1;
         }
     }
 
-    // Detect batch mode based on macroFile
-    if (macroFile == "")
-        enableUI = true;
+    // Print configuration
+    G4cout << "Running simulation with:" << G4endl;
+    G4cout << "  Energy: " << energy << " MeV" << G4endl;
+    G4cout << "  Events: " << nEvents << G4endl;
+    G4cout << "  Magnetic field: " << (enableMagField ? "enabled" : "disabled") << G4endl;
 
-    // Create the run manager
-    auto *runManager = G4RunManagerFactory::CreateRunManager();
+    // Use G4Random to set seeds
+    G4Random::setTheEngine(new CLHEP::RanecuEngine);
+    G4Random::setTheSeed(time(NULL));
+
+    // Explicitly disable threading if visualization is enabled
+    // This helps prevent segmentation faults with visualization
+    if (enableVis || !macroFile.empty())
+    {
+        G4Threading::G4SetThreadId(G4Threading::MASTER_ID);
+    }
+
+    // Create the Run Manager (single-threaded for debugging)
+    G4RunManager *runManager = new G4RunManager();
 
     // Set mandatory initialization classes
     runManager->SetUserInitialization(new DetectorConstruction(enableMagField));
     runManager->SetUserInitialization(new PhysicsList());
-
-    // Set user action initialization with primary energy parameter
     runManager->SetUserInitialization(new ActionInitialization(energy));
 
     // Initialize G4 kernel
     runManager->Initialize();
 
-    // Initialize visualization
-    G4VisManager *visManager = nullptr;
-    if (enableUI || enableVis)
-    {
-        visManager = new G4VisExecutive;
-        visManager->Initialize();
-    }
-
-    // Get the UI manager
+    // Get the pointer to the UI manager
     G4UImanager *UImanager = G4UImanager::GetUIpointer();
 
-    if (enableUI)
+    // Set additional UI commands for verbosity
+    UImanager->ApplyCommand("/run/verbose 1");
+    UImanager->ApplyCommand("/event/verbose 0");
+    UImanager->ApplyCommand("/tracking/verbose 0");
+
+    // Disable multi-threading in all UI modes
+    UImanager->ApplyCommand("/run/numberOfThreads 1");
+
+    if (!macroFile.empty())
     {
-        // Interactive mode
-        G4UIExecutive *ui = new G4UIExecutive(argc, argv);
-
-        if (enableVis)
-        {
-            UImanager->ApplyCommand("/control/execute init_vis.mac");
-        }
-
-        // Check if macro file was provided
-        if (macroFile != "")
-        {
-            G4String command = "/control/execute " + macroFile;
-            UImanager->ApplyCommand(command);
-        }
-
-        ui->SessionStart();
-        delete ui;
-    }
-    else
-    {
-        // Batch mode
+        // Batch mode - process macro file
         G4String command = "/control/execute " + macroFile;
         UImanager->ApplyCommand(command);
     }
+    else if (enableVis)
+    {
+        // Interactive mode with visualization
+        G4VisManager *visManager = new G4VisExecutive;
+        visManager->Initialize();
+        G4UIExecutive *ui = new G4UIExecutive(argc, argv);
+        UImanager->ApplyCommand("/control/execute init_vis.mac");
+        ui->SessionStart();
+        delete ui;
+        delete visManager;
+    }
+    else
+    {
+        // Just run n events directly
+        runManager->BeamOn(nEvents);
+    }
 
     // Job termination
-    delete visManager;
     delete runManager;
-
     return 0;
 }

@@ -5,6 +5,7 @@
 #include "G4RunManager.hh"
 #include "G4SystemOfUnits.hh"
 #include "G4AnalysisManager.hh"
+#include "G4VProcess.hh"
 
 SteppingAction::SteppingAction(RunAction *runAction)
     : G4UserSteppingAction(),
@@ -21,49 +22,74 @@ void SteppingAction::UserSteppingAction(const G4Step *step)
     // Get energy deposition in this step
     G4double edep = step->GetTotalEnergyDeposit();
 
-    // Get information about the particle
-    G4String particleName = step->GetTrack()->GetParticleDefinition()->GetParticleName();
-
     // Get position information
-    G4ThreeVector prePos = step->GetPreStepPoint()->GetPosition();
-    G4double z = prePos.z();
+    G4ThreeVector pos = step->GetPreStepPoint()->GetPosition();
+    G4double altitude = pos.z(); // z-coordinate represents altitude
+
+    // Get material information
+    const G4Material *material = step->GetPreStepPoint()->GetMaterial();
+    G4String materialName = material->GetName();
+
+    // Get particle information
+    G4Track *track = step->GetTrack();
+    G4String particleName = track->GetDefinition()->GetParticleName();
 
     // Get analysis manager
     G4AnalysisManager *analysisManager = G4AnalysisManager::Instance();
 
-    // If there was energy deposited, record it
-    if (edep > 0)
+    // Record energy deposition by altitude (if any)
+    if (edep > 0.0)
     {
-        // Fill histogram with altitude vs energy deposition
-        analysisManager->FillH2(0, z / km, edep / keV); // Altitude (km) vs energy (keV)
+        // Fill histogram with altitude vs energy deposition (in keV)
+        analysisManager->FillH2(0, altitude / km, edep / keV);
+
+        // Optionally track which gas component received the energy deposit
+        if (materialName == "PrebioticAir")
+        {
+            // Could add specialized histograms for energy in specific gases if needed
+        }
     }
 
     // Track ionization events specifically
-    if (step->GetPostStepPoint()->GetProcessDefinedStep() &&
-        step->GetPostStepPoint()->GetProcessDefinedStep()->GetProcessName() == "ionIoni")
+    const G4VProcess *process = step->GetPostStepPoint()->GetProcessDefinedStep();
+    if (process)
     {
+        G4String processName = process->GetProcessName();
 
-        // Record ionization event altitude
-        analysisManager->FillH1(0, z / km); // Histogram of ionization altitude (km)
-
-        // Track which material was ionized
-        const G4Material *material = step->GetPreStepPoint()->GetMaterial();
-        G4String materialName = material->GetName();
-
-        // For our specific gases of interest, track their ionization events
-        if (materialName == "PrebioticAir")
+        // Check if this is an ionization process
+        if (processName == "ionIoni")
         {
-            // We can't directly determine which component was ionized at this level,
-            // but we can approximate based on relative concentration and cross-sections
-            // For a full simulation, a more detailed tracking would be needed
-            // Here we just count total ionizations by altitude
+            // Record ionization altitude in histogram
+            analysisManager->FillH1(0, altitude / km);
 
-            analysisManager->FillH1(1, z / km); // All ionization events
+            // If we want to distinguish which gas was ionized (for chemistry modeling)
+            if (materialName == "PrebioticAir")
+            {
+                // Here we could increment counters for specific gas ionizations
+                // based on microscopic analysis, but for now we just bin by altitude
+                analysisManager->FillH1(1, altitude / km);
 
-            // If we could distinguish, we would do:
-            // if (ionizedSpecies == "N2") analysisManager->FillH1(2, z/km);
-            // if (ionizedSpecies == "CO2") analysisManager->FillH1(3, z/km);
-            // if (ionizedSpecies == "CH4") analysisManager->FillH1(4, z/km);
+                // Optionally fill specific histograms for N2, CO2, CH4 ionizations
+                // This would require checking the regions or using a scoring mesh
+
+                // Fill detailed information in ntuple if available
+                G4int eventID = G4RunManager::GetRunManager()->GetCurrentEvent()->GetEventID();
+                try
+                {
+                    analysisManager->FillNtupleDColumn(0, (G4double)eventID);
+                    analysisManager->FillNtupleDColumn(1, pos.x() / m);
+                    analysisManager->FillNtupleDColumn(2, pos.y() / m);
+                    analysisManager->FillNtupleDColumn(3, pos.z() / m);
+                    analysisManager->FillNtupleDColumn(4, edep / keV);
+
+                    // Add row to ntuple
+                    analysisManager->AddNtupleRow();
+                }
+                catch (...)
+                {
+                    // Silent catch in case ntuple structure is not as expected
+                }
+            }
         }
     }
 }

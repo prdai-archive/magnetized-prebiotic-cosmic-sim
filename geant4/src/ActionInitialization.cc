@@ -3,7 +3,7 @@
 #include "RunAction.hh"
 #include "EventAction.hh"
 #include "SteppingAction.hh"
-#include "G4SystemOfUnits.hh" // Add GEANT4 units
+#include "G4SystemOfUnits.hh"
 
 ActionInitialization::ActionInitialization(double energy)
     : G4VUserActionInitialization(),
@@ -17,25 +17,27 @@ ActionInitialization::~ActionInitialization()
 
 void ActionInitialization::BuildForMaster() const
 {
-    // Actions for the master thread only (in multi-threading mode)
+    // Actions for the master thread (in multi-threading mode)
+    // Only RunAction is necessary for the master
     SetUserAction(new RunAction());
 }
 
 void ActionInitialization::Build() const
 {
-    // Primary generator
+    // Primary generator - setup with specified energy
     PrimaryGeneratorAction *primaryGenerator = new PrimaryGeneratorAction();
-    // Set energy - Note: fEnergy is already in MeV from main.cc
-    primaryGenerator->SetEnergy(fEnergy);
+    primaryGenerator->SetEnergy(fEnergy * MeV); // Convert to MeV with G4 units
     SetUserAction(primaryGenerator);
 
-    // Other user actions
+    // RunAction - for analysis manager setup
     RunAction *runAction = new RunAction();
     SetUserAction(runAction);
 
+    // EventAction - needs RunAction for potential data sharing
     EventAction *eventAction = new EventAction(runAction);
     SetUserAction(eventAction);
 
+    // SteppingAction - where we track ionization and energy deposition
     SteppingAction *steppingAction = new SteppingAction(runAction);
     SetUserAction(steppingAction);
 }
