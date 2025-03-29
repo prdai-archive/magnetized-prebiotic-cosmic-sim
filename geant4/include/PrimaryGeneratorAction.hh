@@ -18,9 +18,18 @@ public:
     void SetEnergy(G4double energy) { fEnergy = energy; }
     G4double GetEnergy() const { return fEnergy; }
 
+    // Burst mode control methods
+    void SetBurstMode(G4bool mode);
+    G4bool GetBurstMode() const { return fBurstMode; }
+
+    void SetBurstDuration(G4double duration);
+    G4double GetBurstDuration() const { return fBurstDuration; }
+
 private:
     G4ParticleGun *fParticleGun;
     G4double fEnergy;
+    G4bool fBurstMode;       // Burst mode flag
+    G4double fBurstDuration; // Burst duration in time units
 };
 
 #endif

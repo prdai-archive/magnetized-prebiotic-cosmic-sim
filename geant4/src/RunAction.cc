@@ -9,7 +9,8 @@
 
 RunAction::RunAction()
     : G4UserRunAction(),
-      fOutputFilename("prebioticCosmic")
+      fOutputFilename("prebioticCosmic"),
+      fMaxElectronTime(0.0)
 {
     // Create analysis manager
     auto analysisManager = G4AnalysisManager::Instance();
@@ -30,6 +31,25 @@ RunAction::RunAction()
                               100, -5.0, 5.0,    // altitude in km
                               100, 0.0, 1000.0); // energy in keV
 
+    // NEW: Time-based analysis histograms
+    analysisManager->CreateH1("ElectronTimeDist", "Electron time distribution", 100, 0.0, 1000.0);  // Time in ns
+    analysisManager->CreateH1("ElectronEnergyVsTime", "Electron energy vs time", 100, 0.0, 1000.0); // Energy in keV
+
+    // NEW: Spatial energy deposition histograms
+    analysisManager->CreateH2("EnergyDepositionXY", "Energy deposition in XY plane",
+                              100, -5.0, 5.0,  // X in meters
+                              100, -5.0, 5.0); // Y in meters
+
+    analysisManager->CreateH3("EnergyDeposition3D", "3D energy deposition",
+                              50, -5.0, 5.0,  // X in meters
+                              50, -5.0, 5.0,  // Y in meters
+                              50, -5.0, 5.0); // Z in meters (altitude)
+
+    // NEW: Time-resolved energy deposition
+    analysisManager->CreateH2("EnergyVsTime", "Energy deposition vs time",
+                              100, 0.0, 1000.0,  // Time in ns
+                              100, 0.0, 1000.0); // Energy in keV
+
     // Create ntuple for detailed ionization data
     analysisManager->CreateNtuple("IonizationEvents", "Ionization Data");
     analysisManager->CreateNtupleDColumn("EventID");
@@ -37,6 +57,7 @@ RunAction::RunAction()
     analysisManager->CreateNtupleDColumn("Y_m");      // Y position in meters
     analysisManager->CreateNtupleDColumn("Z_m");      // Z position (altitude) in meters
     analysisManager->CreateNtupleDColumn("Edep_keV"); // Energy deposition in keV
+    analysisManager->CreateNtupleDColumn("Time_ns");  // NEW: Time in nanoseconds
     analysisManager->FinishNtuple();
 
     // Create a dedicated ntuple for electron trajectory tracking with high precision
@@ -60,6 +81,16 @@ RunAction::RunAction()
     analysisManager->CreateNtupleDColumn("time");       // Time in ns
     analysisManager->CreateNtupleDColumn("stepLength"); // Total track length in mm
     analysisManager->CreateNtupleSColumn("process");    // Final process name
+    analysisManager->CreateNtupleDColumn("startTime");  // NEW: Track start time in ns
+    analysisManager->CreateNtupleDColumn("endTime");    // NEW: Track end time in ns
+    analysisManager->FinishNtuple();
+
+    // NEW: Create detailed time-based analysis ntuple for electron effects
+    analysisManager->CreateNtuple("ElectronTimeAnalysis", "Electron Time Analysis");
+    analysisManager->CreateNtupleDColumn("Time_ns");            // Time in nanoseconds
+    analysisManager->CreateNtupleDColumn("ElectronsActive");    // Number of active electrons
+    analysisManager->CreateNtupleDColumn("CumulativeEdep_keV"); // Cumulative energy deposition
+    analysisManager->CreateNtupleDColumn("InstantEdep_keV");    // Instantaneous energy deposition rate
     analysisManager->FinishNtuple();
 }
 
@@ -70,6 +101,12 @@ RunAction::~RunAction()
 
 void RunAction::BeginOfRunAction(const G4Run *run)
 {
+    // Reset the maximum electron time
+    fMaxElectronTime = 0.0;
+
+    // Initialize electron time analysis map
+    fElectronTimeMap.clear();
+
     // Inform the runManager to save random number seed
     G4RunManager::GetRunManager()->SetRandomNumberStore(false);
 
@@ -112,11 +149,68 @@ void RunAction::EndOfRunAction(const G4Run *run)
     if (nEvents == 0)
         return;
 
+    // Process time analysis data for electron effects
+    if (!fElectronTimeMap.empty())
+    {
+        // Sort the time points
+        std::vector<G4double> times;
+        for (const auto &entry : fElectronTimeMap)
+        {
+            times.push_back(entry.first);
+        }
+        std::sort(times.begin(), times.end());
+
+        // Fill the time analysis ntuple
+        G4double cumulativeEdep = 0.0;
+        G4double prevTime = 0.0;
+        G4double instantRate = 0.0;
+
+        for (const auto &time : times)
+        {
+            const auto &data = fElectronTimeMap[time];
+            cumulativeEdep += data.energyDeposition;
+
+            if (time > prevTime)
+            {
+                instantRate = data.energyDeposition / (time - prevTime);
+            }
+
+            analysisManager->FillNtupleDColumn(2, 0, time);
+            analysisManager->FillNtupleDColumn(2, 1, data.activeElectrons);
+            analysisManager->FillNtupleDColumn(2, 2, cumulativeEdep);
+            analysisManager->FillNtupleDColumn(2, 3, instantRate);
+            analysisManager->AddNtupleRow(2);
+
+            prevTime = time;
+        }
+    }
+
     // Print end-of-run statistics
     G4cout << "--- End of Run ---" << G4endl;
     G4cout << "Number of events processed: " << nEvents << G4endl;
+    G4cout << "Maximum electron time: " << G4BestUnit(fMaxElectronTime, "Time") << G4endl;
+    G4cout << "Electron effects duration: " << G4BestUnit(fMaxElectronTime, "Time") << G4endl;
 
     // Save histograms and ntuple
     analysisManager->Write();
     analysisManager->CloseFile();
+}
+
+void RunAction::RecordElectronTime(G4double time, G4double energyDep)
+{
+    // Update maximum electron time
+    if (time > fMaxElectronTime)
+    {
+        fMaxElectronTime = time;
+    }
+
+    // Update time map entry
+    auto &entry = fElectronTimeMap[time];
+    entry.activeElectrons += 1;
+    entry.energyDeposition += energyDep;
+}
+
+G4double RunAction::GetMaxElectronTime() const
+{
+    return fMaxElectronTime;
 }

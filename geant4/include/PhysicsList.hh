@@ -9,8 +9,12 @@ class PhysicsList : public G4VModularPhysicsList
 public:
     PhysicsList();
     virtual ~PhysicsList();
-
+    
+    // Set production cuts - overriding parent method
     virtual void SetCuts();
+
+private:
+    G4int verboseLevel;
 };
 
 #endif
