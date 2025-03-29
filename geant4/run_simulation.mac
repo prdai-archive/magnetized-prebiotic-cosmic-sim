@@ -9,4 +9,4 @@
 /tracking/verbose 0
 
 # Run 10000 proton events
-/run/beamOn 10000
+/run/beamOn 1000
