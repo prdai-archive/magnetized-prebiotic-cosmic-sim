@@ -51,7 +51,7 @@ void PhysicsList::SetCuts()
     SetCutValue(0.1 * mm, "gamma");
     SetCutValue(0.01 * mm, "e-"); // Smaller cut for electrons for accurate ionization
     SetCutValue(0.01 * mm, "e+");
-    SetCutValue(0.1 * mm, "proton");
+    SetCutValue(0.01 * mm, "proton");
 
     G4cout << "PhysicsList::SetCuts:";
     G4cout << " CutLength : " << G4BestUnit(defaultCutValue, "Length") << G4endl;

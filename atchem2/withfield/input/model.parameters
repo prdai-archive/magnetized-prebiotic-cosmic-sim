@@ -1,0 +1,12 @@
+! AtChem2 model parameters
+! For prebiotic atmosphere simulation
+
+TEMP = 250.0
+P = 100.0
+PRESS = 0.1
+RH = 20.0
+H2O = 1.0e15
+
+! Simulation parameters
+GSTEP = 1800.0
+TEND = 1728000.0

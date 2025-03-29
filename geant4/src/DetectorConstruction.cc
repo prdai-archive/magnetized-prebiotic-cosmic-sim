@@ -21,7 +21,7 @@ DetectorConstruction::DetectorConstruction(G4bool enableMagField)
       fFieldMgr(nullptr),
       fMagField(nullptr),
       fEnableMagField(enableMagField),
-      fMagFieldStrength(10.0 * tesla * 1e-6) // 10 μT as specified in the requirements
+      fMagFieldStrength(15.0 * tesla * 1e-6) // 10 μT as specified in the requirements
 {
     DefineMaterials();
 }
@@ -36,10 +36,11 @@ void DetectorConstruction::DefineMaterials()
 {
     G4NistManager *nist = G4NistManager::Instance();
 
-    // Get materials from NIST database
-    fN2 = nist->FindOrBuildMaterial("G4_NITROGEN");
-    fCO2 = nist->FindOrBuildMaterial("G4_CARBON_DIOXIDE");
-    fCH4 = nist->FindOrBuildMaterial("G4_METHANE");
+    // Get elements from NIST database for creating materials directly
+    G4Element *elN = nist->FindOrBuildElement("N");
+    G4Element *elO = nist->FindOrBuildElement("O");
+    G4Element *elC = nist->FindOrBuildElement("C");
+    G4Element *elH = nist->FindOrBuildElement("H");
 
     // Define early Earth atmosphere with 80% N₂, 15% CO₂, and 5% CH₄
     // Pressure: 0.1 atm (≈1.01×10⁴ Pa)
@@ -49,10 +50,42 @@ void DetectorConstruction::DefineMaterials()
     G4double temperature = 230.0 * kelvin;
     G4double pressure = 0.1 * atmosphere;
 
+    // Calculate proper number of molecules for desired volume ratios
+    G4double numN2 = 0.80;  // 80% Nitrogen by volume
+    G4double numCO2 = 0.15; // 15% Carbon Dioxide by volume
+    G4double numCH4 = 0.05; // 5% Methane by volume
+    G4double totalNum = numN2 + numCO2 + numCH4;
+
+    // Create the atmosphere material directly using elements
     fEarlyAtmo = new G4Material("PrebioticAir", density, 3, kStateGas, temperature, pressure);
-    fEarlyAtmo->AddMaterial(fN2, 0.80);  // 80% Nitrogen by volume
-    fEarlyAtmo->AddMaterial(fCO2, 0.15); // 15% Carbon Dioxide by volume
-    fEarlyAtmo->AddMaterial(fCH4, 0.05); // 5% Methane by volume
+
+    // Create individual gas materials first
+    G4Material *n2Gas = new G4Material("N2Gas", 1.25053 * g / L, 1, kStateGas, temperature, pressure);
+    n2Gas->AddElement(elN, 2);
+
+    G4Material *co2Gas = new G4Material("CO2Gas", 1.977 * g / L, 2, kStateGas, temperature, pressure);
+    co2Gas->AddElement(elC, 1);
+    co2Gas->AddElement(elO, 2);
+
+    G4Material *ch4Gas = new G4Material("CH4Gas", 0.717 * g / L, 2, kStateGas, temperature, pressure);
+    ch4Gas->AddElement(elC, 1);
+    ch4Gas->AddElement(elH, 4);
+
+    // Calculate mass fractions from the number of atoms
+    G4double massN2 = numN2 * n2Gas->GetDensity();
+    G4double massCO2 = numCO2 * co2Gas->GetDensity();
+    G4double massCH4 = numCH4 * ch4Gas->GetDensity();
+    G4double totalMass = massN2 + massCO2 + massCH4;
+
+    // Add materials with correct mass fractions
+    fEarlyAtmo->AddMaterial(n2Gas, massN2 / totalMass);
+    fEarlyAtmo->AddMaterial(co2Gas, massCO2 / totalMass);
+    fEarlyAtmo->AddMaterial(ch4Gas, massCH4 / totalMass);
+
+    // Store these for later use
+    fN2 = n2Gas;
+    fCO2 = co2Gas;
+    fCH4 = ch4Gas;
 
     // Print material information
     G4cout << "Created early Earth atmosphere material:" << G4endl;

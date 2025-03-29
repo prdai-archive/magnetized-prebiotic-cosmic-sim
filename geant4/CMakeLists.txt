@@ -1,6 +1,10 @@
 cmake_minimum_required(VERSION 3.16...3.21)
 project(MagnetizedPrebiotiCosmicSim)
 
+# Add debug information to build
+set(CMAKE_BUILD_TYPE Debug)
+set(CMAKE_CXX_FLAGS_DEBUG "${CMAKE_CXX_FLAGS_DEBUG} -g3 -O0")
+
 # Provide more helpful error message for Geant4
 message(STATUS "Looking for Geant4...")
 find_package(Geant4 QUIET)

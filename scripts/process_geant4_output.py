@@ -7,10 +7,8 @@ calculates ionization rates for N2, CO2, and CH4.
 
 import argparse
 import os
-import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
-from scipy import integrate
 
 
 def read_geant4_data(filename):

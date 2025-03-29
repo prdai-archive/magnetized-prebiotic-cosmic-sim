@@ -23,11 +23,16 @@ magnetized-prebiotic-cosmic-sim/
 │   └── *.mac             # Macro files for GEANT4
 ├── scripts/              # Processing and analysis scripts
 ├── atchem2/              # AtChem2 chemical simulations
-│   ├── nofield/          # No-field case
-│   └── withfield/        # With-field case
+│   ├── nofield/          # No-field case configuration and results
+│   └── withfield/        # With-field case configuration and results
 ├── results/              # Raw simulation output
 ├── analysis/             # Analysis results and figures
-└── docs/                 # Documentation
+├── docs/                 # Comprehensive documentation
+│   ├── GEANT4_INSTALL.md # GEANT4 installation guide
+│   ├── GEANT4_QUICKSTART.md # Quick guide for GEANT4
+│   └── USAGE.md          # Detailed usage instructions
+├── logs/                 # Simulation logs directory
+└── archive/              # Original planning documents and reference materials
 ```
 
 ## Requirements
@@ -37,18 +42,25 @@ magnetized-prebiotic-cosmic-sim/
 - AtChem2
 - Python packages: numpy, pandas, matplotlib, scipy, uproot (for reading ROOT files)
 
-## Building and Running
+## Quick Start Guide
 
-### Building GEANT4 Simulation
+### 1. Install GEANT4
+
+If GEANT4 is not already installed, use the provided installation script:
 
 ```bash
-mkdir -p geant4/build
-cd geant4/build
-cmake ..
-make -j4
+./install_geant4.sh
 ```
 
-### Running the Full Pipeline
+Alternatively, follow the manual installation instructions in [docs/GEANT4_INSTALL.md](docs/GEANT4_INSTALL.md).
+
+### 2. Install Python Dependencies
+
+```bash
+pip install -r requirements.txt
+```
+
+### 3. Run the Complete Simulation Pipeline
 
 The entire simulation pipeline can be run using the provided shell script:
 
@@ -57,50 +69,60 @@ chmod +x run_simulation.sh
 ./run_simulation.sh
 ```
 
-Options:
+This will:
+
+1. Build and run the GEANT4 simulations (with and without magnetic field)
+2. Process the GEANT4 output to generate ionization rates
+3. Generate AtChem2 input files based on the ionization data
+4. Run the AtChem2 chemistry simulations
+5. Analyze the results and generate comparison plots
+
+### 4. View Results
+
+After running the simulation, view the analysis results in the `analysis/` directory:
+
+- Summary data: `analysis/summary.csv` and `analysis/summary.txt`
+- Evolution plots: `analysis/*.png` showing time evolution of key species
+- Energy deposition visualization: `ionization_analysis.png`
+
+## Configuration Options
+
+The simulation can be customized using command-line options:
+
+```bash
+./run_simulation.sh --proton-flux 1e7 --events 50000
+```
+
+Available options:
 
 - `--no-geant4`: Skip GEANT4 simulation and use existing data
 - `--no-atchem2`: Skip AtChem2 simulation and use existing data
-- `--proton-flux N`: Set incident proton flux to N protons/cm²/s (default: 1e6)
-- `--events N`: Set number of GEANT4 events (default: 10000)
+- `--proton-flux VALUE`: Set incident proton flux to VALUE protons/cm²/s (default: 1e6)
+- `--events VALUE`: Set number of GEANT4 events (default: 10000)
+- `--no-deps-check`: Skip dependency checking and installation
 
-### Running Components Individually
+## Detailed Documentation
 
-#### GEANT4 Simulation
+For more detailed instructions, see:
 
-```bash
-cd geant4/build
-./prebioticCosmic -e 100 run_simulation.mac        # No magnetic field
-./prebioticCosmic -e 100 -m run_simulation.mac     # With magnetic field
-```
-
-#### Processing GEANT4 Output
-
-```bash
-python scripts/process_geant4_output.py --input results/prebioticCosmic_nofield.root --output atchem2/nofield/photolysis.config --flux 1e6 --plot
-```
-
-#### Generating AtChem2 Input
-
-```bash
-python scripts/generate_atchem2_input.py --output-dir atchem2/nofield
-```
-
-#### Analyzing Results
-
-```bash
-python scripts/analyze_results.py --nofield atchem2/nofield/output.csv --withfield atchem2/withfield/output.csv --output-dir analysis
-```
+- [USAGE.md](docs/USAGE.md): Comprehensive instructions for running the simulation
+- [GEANT4_QUICKSTART.md](docs/GEANT4_QUICKSTART.md): Brief guide for GEANT4 simulation
+- Original simulation plans in the [archive/](archive/) directory
 
 ## Methodology
 
 1. **GEANT4 Simulation**: Models cosmic ray protons interacting with a prebiotic atmosphere (N₂-CO₂-CH₄) with and without a magnetic field, tracking energy deposition and ionization events.
-
 2. **Chemical Processing**: Converts ionization rates into AtChem2 photolysis rates to model radical production.
-
 3. **AtChem2 Simulation**: Models the atmospheric chemistry using a chemical mechanism focused on prebiotic molecule production pathways.
-
 4. **Analysis**: Compares the two cases (with and without magnetic field) to quantify differences in prebiotic molecule production.
+
+## Script Descriptions
+
+- `run_simulation.sh`: Main script that runs the entire simulation pipeline
+- `install_geant4.sh`: Script to install GEANT4 and its dependencies
+- `configure_geant4_project.sh`: Configures the GEANT4 project settings
+- `setup_geant4.sh`: Sets up the GEANT4 environment variables
+- `check_geant4.sh`: Checks if GEANT4 is properly installed and configured
 
 ## License
 
