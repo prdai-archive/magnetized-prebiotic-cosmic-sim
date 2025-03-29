@@ -1,0 +1,45 @@
+! AtChem2 Mechanism File for Prebiotic Chemistry Simulation
+! Based on: Airapetian et al., 2016
+
+! Inorganic species
+DEFVAR CONST M
+DEFVAR N2
+DEFVAR CO2
+DEFVAR CH4
+DEFVAR H2
+DEFVAR N
+DEFVAR O
+DEFVAR H
+
+! Radicals
+DEFVAR CH
+DEFVAR CH2
+DEFVAR CH3
+DEFVAR CN
+DEFVAR OH
+DEFVAR NH
+DEFVAR O(1D)
+
+! Prebiotic species
+DEFVAR HCN
+DEFVAR N2O
+DEFVAR NO
+DEFVAR NO2
+
+! Reaction rates
+NO + NH = N2O + H : 1.8e-11;
+N2O + H = N2 + OH : 1.5e-10 * EXP(-11200/TEMP);
+N + O2 = NO + O : 1.5e-11 * EXP(-3600/TEMP);
+N + NO = N2 + O : 2.1e-11 * EXP(100/TEMP);
+NO + O + M = NO2 + M : 9.0e-32 * (TEMP/300)^(-1.5) * C(M);
+NO + CH = HCN + O : 1.2e-11;
+CH2 + N = HCN + H : 5.0e-11;
+CH3 + N = HCN + H2 : 7.0e-11 * EXP(200/TEMP);
+CH + CN = HCN + C : 6.0e-11;
+N2O + CH = HCN + NO : 2.6e-11;
+CH4 + O(1D) = CH3 + OH : 1.5e-10;
+CH3 + M = CH2 + H + M : 1.0e-8 * EXP(-15000/TEMP) * C(M);
+CH2 + M = CH + H + M : 1.0e-8 * EXP(-15000/TEMP) * C(M);
+N + N + M = N2 + M : 2.8e-34 * EXP(500/TEMP) * C(M);
+H + H + M = H2 + M : 6.0e-33 * (TEMP/300)^(-1.0) * C(M);
+CO + OH = CO2 + H : 1.5e-13 * (1.0 + 0.6*P/1013.25);
