@@ -10,6 +10,7 @@ Key research questions:
 
 - How does a planetary magnetic field affect the spatial distribution of cosmic ray energy deposition?
 - Does this altered energy distribution affect the production rates of key prebiotic molecules like HCN and N₂O?
+- How do electron trajectories differ under magnetic field conditions, and what implications does this have?
 - Could magnetic fields have played a significant role in the chemistry of early Earth's atmosphere?
 
 ## Project Structure
@@ -22,15 +23,18 @@ magnetized-prebiotic-cosmic-sim/
 │   ├── CMakeLists.txt    # Build system
 │   └── *.mac             # Macro files for GEANT4
 ├── scripts/              # Processing and analysis scripts
+│   ├── analyze_electron_trajectories.py  # Analysis of electron paths
+│   ├── analyze_results.py                # Chemical analysis
+│   ├── generate_atchem2_input.py         # AtChem2 config generator
+│   ├── generate_simulated_output.py      # Fallback data generator
+│   └── process_geant4_output.py          # GEANT4 data processor
 ├── atchem2/              # AtChem2 chemical simulations
 │   ├── nofield/          # No-field case configuration and results
 │   └── withfield/        # With-field case configuration and results
 ├── results/              # Raw simulation output
 ├── analysis/             # Analysis results and figures
+│   └── electron_trajectories/ # Electron motion analysis
 ├── docs/                 # Comprehensive documentation
-│   ├── GEANT4_INSTALL.md # GEANT4 installation guide
-│   ├── GEANT4_QUICKSTART.md # Quick guide for GEANT4
-│   └── USAGE.md          # Detailed usage instructions
 ├── logs/                 # Simulation logs directory
 └── archive/              # Original planning documents and reference materials
 ```
@@ -39,8 +43,8 @@ magnetized-prebiotic-cosmic-sim/
 
 - GEANT4 (v11.0 or higher)
 - Python 3.7+
-- AtChem2
-- Python packages: numpy, pandas, matplotlib, scipy, uproot (for reading ROOT files)
+- AtChem2 (optional - the system can generate simulated outputs if not available)
+- Python packages: numpy, pandas, matplotlib, scipy, uproot, awkward, seaborn
 
 ## Quick Start Guide
 
@@ -74,16 +78,26 @@ This will:
 1. Build and run the GEANT4 simulations (with and without magnetic field)
 2. Process the GEANT4 output to generate ionization rates
 3. Generate AtChem2 input files based on the ionization data
-4. Run the AtChem2 chemistry simulations
-5. Analyze the results and generate comparison plots
+4. Run the AtChem2 chemistry simulations (or generate simulated outputs if AtChem2 is not available)
+5. Analyze electron trajectories to understand magnetic field effects
+6. Analyze the chemical results and generate comparison plots
 
-### 4. View Results
+### 4. Windows Users
+
+For Windows users, a PowerShell script is provided with the same functionality:
+
+```powershell
+.\run_simulation.ps1
+```
+
+### 5. View Results
 
 After running the simulation, view the analysis results in the `analysis/` directory:
 
 - Summary data: `analysis/summary.csv` and `analysis/summary.txt`
 - Evolution plots: `analysis/*.png` showing time evolution of key species
-- Energy deposition visualization: `ionization_analysis.png`
+- Energy deposition visualization: `results/ionization_analysis.png`
+- Electron trajectory analysis: `analysis/electron_trajectories/*.png`
 
 ## Configuration Options
 
@@ -99,30 +113,48 @@ Available options:
 - `--no-atchem2`: Skip AtChem2 simulation and use existing data
 - `--proton-flux VALUE`: Set incident proton flux to VALUE protons/cm²/s (default: 1e6)
 - `--events VALUE`: Set number of GEANT4 events (default: 10000)
+- `--simulation-days VALUE`: Set number of days to simulate in AtChem2 (default: 20)
+- `--force-simulated`: Force the use of simulated AtChem2 output
+- `--skip-electron-analysis`: Skip the electron trajectory analysis
 - `--no-deps-check`: Skip dependency checking and installation
 
-## Detailed Documentation
+## Electron Trajectory Analysis
 
-For more detailed instructions, see:
+A unique feature of this project is detailed analysis of how magnetic fields affect electron trajectories:
 
-- [USAGE.md](docs/USAGE.md): Comprehensive instructions for running the simulation
-- [GEANT4_QUICKSTART.md](docs/GEANT4_QUICKSTART.md): Brief guide for GEANT4 simulation
-- Original simulation plans in the [archive/](archive/) directory
+- Compares electron end positions with and without magnetic fields
+- Analyzes radial distribution differences
+- Correlates electron distributions with ionization patterns
+- Generates statistical reports on confinement effects
+- Produces visualizations of trajectory differences
+
+Example output can be found in the `analysis/electron_trajectories/` directory after running the simulation.
 
 ## Methodology
 
 1. **GEANT4 Simulation**: Models cosmic ray protons interacting with a prebiotic atmosphere (N₂-CO₂-CH₄) with and without a magnetic field, tracking energy deposition and ionization events.
-2. **Chemical Processing**: Converts ionization rates into AtChem2 photolysis rates to model radical production.
-3. **AtChem2 Simulation**: Models the atmospheric chemistry using a chemical mechanism focused on prebiotic molecule production pathways.
-4. **Analysis**: Compares the two cases (with and without magnetic field) to quantify differences in prebiotic molecule production.
+2. **Electron Trajectory Analysis**: Analyzes how the magnetic field affects electron motion patterns and energy deposition.
+3. **Chemical Processing**: Converts ionization rates into AtChem2 photolysis rates to model radical production.
+4. **AtChem2 Simulation**: Models the atmospheric chemistry using a chemical mechanism focused on prebiotic molecule production pathways.
+5. **Analysis**: Compares the two cases (with and without magnetic field) to quantify differences in prebiotic molecule production.
+
+## Simulation Robustness
+
+This project is designed to be robust and user-friendly:
+
+- Automatically detects if AtChem2 is installed and generates simulated outputs if not
+- All scripts in the `scripts/` directory are integrated into the workflow
+- Comprehensive logging system for troubleshooting
+- Provides visualizations at every step of the analysis
 
 ## Script Descriptions
 
-- `run_simulation.sh`: Main script that runs the entire simulation pipeline
-- `install_geant4.sh`: Script to install GEANT4 and its dependencies
-- `configure_geant4_project.sh`: Configures the GEANT4 project settings
-- `setup_geant4.sh`: Sets up the GEANT4 environment variables
-- `check_geant4.sh`: Checks if GEANT4 is properly installed and configured
+- `run_simulation.sh` / `run_simulation.ps1`: Main scripts that run the entire simulation pipeline
+- `process_geant4_output.py`: Processes GEANT4 output into AtChem2 inputs
+- `generate_atchem2_input.py`: Creates chemical mechanism files for AtChem2
+- `analyze_electron_trajectories.py`: Analyzes how magnetic fields affect electron motion
+- `analyze_results.py`: Compares chemical evolution with/without magnetic fields
+- `generate_simulated_output.py`: Creates realistic simulated outputs when AtChem2 is unavailable
 
 ## License
 

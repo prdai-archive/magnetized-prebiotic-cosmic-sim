@@ -8,6 +8,7 @@ $ATCHEM2_DIR = Join-Path -Path $SCRIPT_DIR -ChildPath "atchem2"
 $RESULTS_DIR = Join-Path -Path $SCRIPT_DIR -ChildPath "results"
 $ANALYSIS_DIR = Join-Path -Path $SCRIPT_DIR -ChildPath "analysis"
 $LOGS_DIR = Join-Path -Path $SCRIPT_DIR -ChildPath "logs"
+$ELECTRON_ANALYSIS_DIR = Join-Path -Path $ANALYSIS_DIR -ChildPath "electron_trajectories"
 $REQUIREMENTS_FILE = Join-Path -Path $SCRIPT_DIR -ChildPath "requirements.txt"
 $VENV_DIR = Join-Path -Path $SCRIPT_DIR -ChildPath ".venv"
 
@@ -21,6 +22,9 @@ if (-not (Test-Path $RESULTS_DIR)) {
 if (-not (Test-Path $ANALYSIS_DIR)) {
     New-Item -ItemType Directory -Path $ANALYSIS_DIR | Out-Null
 }
+if (-not (Test-Path $ELECTRON_ANALYSIS_DIR)) {
+    New-Item -ItemType Directory -Path $ELECTRON_ANALYSIS_DIR | Out-Null
+}
 
 # Define timestamp for log files
 $TIMESTAMP = Get-Date -Format "yyyyMMdd_HHmmss"
@@ -29,6 +33,7 @@ $GEANT4_LOG = Join-Path -Path $LOGS_DIR -ChildPath "geant4_${TIMESTAMP}.log"
 $ATCHEM2_NOFIELD_LOG = Join-Path -Path $LOGS_DIR -ChildPath "atchem2_nofield_${TIMESTAMP}.log"
 $ATCHEM2_WITHFIELD_LOG = Join-Path -Path $LOGS_DIR -ChildPath "atchem2_withfield_${TIMESTAMP}.log"
 $ANALYSIS_LOG = Join-Path -Path $LOGS_DIR -ChildPath "analysis_${TIMESTAMP}.log"
+$ELECTRON_ANALYSIS_LOG = Join-Path -Path $LOGS_DIR -ChildPath "electron_analysis_${TIMESTAMP}.log"
 
 # Logging function
 function Log {
@@ -51,6 +56,9 @@ function Show-Help {
     Write-Host "  -NoAtChem2          Skip AtChem2 simulation"
     Write-Host "  -ProtonFlux VALUE   Set proton flux (default: 1e6 protons/cm²/s)"
     Write-Host "  -Events VALUE       Set number of events (default: 10000)"
+    Write-Host "  -SimulationDays VALUE  Set number of days to simulate in AtChem2 (default: 20)"
+    Write-Host "  -ForceSimulated     Force the use of simulated AtChem2 output"
+    Write-Host "  -SkipElectronAnalysis  Skip the electron trajectory analysis"
     Write-Host "  -NoDepsCheck        Skip dependency checking"
     Write-Host "  -Help               Show this help message"
     exit 0
@@ -91,7 +99,7 @@ function Setup-PythonDeps {
     # Install required packages
     Log "INFO" "Installing Python dependencies..."
     python -m pip install --upgrade pip
-    python -m pip install numpy matplotlib pandas uproot scipy
+    python -m pip install numpy matplotlib pandas uproot awkward scipy seaborn
     if (-not $?) {
         Log "WARNING" "Some packages might not have installed correctly."
     }
@@ -172,6 +180,9 @@ $RUN_ATCHEM2 = $true
 $CHECK_DEPS = $true
 $PROTON_FLUX = 1000000 # 1e6 protons/cm²/s
 $NUM_EVENTS = 10000
+$SIMULATION_DAYS = 20
+$FORCE_SIMULATED = $false
+$SKIP_ELECTRON_ANALYSIS = $false
 
 # Process command line arguments
 for ($i = 0; $i -lt $args.Count; $i++) {
@@ -186,6 +197,12 @@ for ($i = 0; $i -lt $args.Count; $i++) {
             $i++
             $NUM_EVENTS = $args[$i]
         }
+        "-SimulationDays" {
+            $i++
+            $SIMULATION_DAYS = $args[$i]
+        }
+        "-ForceSimulated" { $FORCE_SIMULATED = $true }
+        "-SkipElectronAnalysis" { $SKIP_ELECTRON_ANALYSIS = $true }
         "-NoDepsCheck" { $CHECK_DEPS = $false }
         "-Help" { Show-Help }
         default {
@@ -217,7 +234,7 @@ if ($CHECK_DEPS) {
 }
 
 # Start actual simulation
-Log "INFO" "Starting simulation with proton flux: ${PROTON_FLUX}, events: ${NUM_EVENTS}"
+Log "INFO" "Starting simulation with proton flux: ${PROTON_FLUX}, events: ${NUM_EVENTS}, simulation days: ${SIMULATION_DAYS}"
 
 # Step 1: Run GEANT4 simulations if enabled
 if ($RUN_GEANT4) {
@@ -261,14 +278,20 @@ if ($RUN_ATCHEM2) {
     $noFieldInput = Join-Path -Path $RESULTS_DIR -ChildPath "prebioticCosmic_nofield.root"
     $noFieldOutput = Join-Path -Path $ATCHEM2_DIR -ChildPath "nofield" | Join-Path -ChildPath "input" | Join-Path -ChildPath "photolysis.config"
     
-    python "$SCRIPTS_DIR\process_geant4_output.py" --input $noFieldInput --output $noFieldOutput --flux $PROTON_FLUX --plot | Tee-Object -FilePath $GEANT4_LOG
+    python "$SCRIPTS_DIR\process_geant4_output.py" --input $noFieldInput --output $noFieldOutput --flux $PROTON_FLUX --plot --output-dir $RESULTS_DIR | Tee-Object -FilePath $GEANT4_LOG
+    
+    # Copy photolysis file to main directory
+    Copy-Item -Path $noFieldOutput -Destination (Join-Path -Path $ATCHEM2_DIR -ChildPath "nofield" | Join-Path -ChildPath "photolysis.config") -Force
     
     # Process with-field output
     Log "INFO" "Processing with-field simulation output..."
     $withFieldInput = Join-Path -Path $RESULTS_DIR -ChildPath "prebioticCosmic_field.root"
     $withFieldOutput = Join-Path -Path $ATCHEM2_DIR -ChildPath "withfield" | Join-Path -ChildPath "input" | Join-Path -ChildPath "photolysis.config"
     
-    python "$SCRIPTS_DIR\process_geant4_output.py" --input $withFieldInput --output $withFieldOutput --flux $PROTON_FLUX --plot | Tee-Object -Append -FilePath $GEANT4_LOG
+    python "$SCRIPTS_DIR\process_geant4_output.py" --input $withFieldInput --output $withFieldOutput --flux $PROTON_FLUX --plot --output-dir $RESULTS_DIR | Tee-Object -Append -FilePath $GEANT4_LOG
+    
+    # Copy photolysis file to main directory
+    Copy-Item -Path $withFieldOutput -Destination (Join-Path -Path $ATCHEM2_DIR -ChildPath "withfield" | Join-Path -ChildPath "photolysis.config") -Force
     
     # Step 3: Generate AtChem2 input files
     Log "INFO" "Generating AtChem2 input files..."
@@ -286,17 +309,29 @@ if ($RUN_ATCHEM2) {
     # Step 4: Run AtChem2 simulations
     Log "INFO" "Running AtChem2 simulations..."
     
+    # Check if we should use simulated outputs
+    $USE_SIMULATED = $false
+    
     # Check if AtChem2 executable exists
     $atchem2Exec = $null
     
-    if (Test-Path (Join-Path -Path $ATCHEM2_DIR -ChildPath "bin" | Join-Path -ChildPath "atchem2.exe")) {
-        $atchem2Exec = Join-Path -Path $ATCHEM2_DIR -ChildPath "bin" | Join-Path -ChildPath "atchem2.exe"
-    }
-    elseif (Get-Command "atchem2" -ErrorAction SilentlyContinue) {
-        $atchem2Exec = "atchem2"
+    if ($FORCE_SIMULATED) {
+        $USE_SIMULATED = $true
+        Log "INFO" "Forced use of simulated AtChem2 output."
+    } else {
+        if (Test-Path (Join-Path -Path $ATCHEM2_DIR -ChildPath "bin" | Join-Path -ChildPath "atchem2.exe")) {
+            $atchem2Exec = Join-Path -Path $ATCHEM2_DIR -ChildPath "bin" | Join-Path -ChildPath "atchem2.exe"
+            $USE_SIMULATED = $false
+        } elseif (Get-Command "atchem2" -ErrorAction SilentlyContinue) {
+            $atchem2Exec = "atchem2"
+            $USE_SIMULATED = $false
+        } else {
+            Log "INFO" "AtChem2 executable not found. Using simulated output."
+            $USE_SIMULATED = $true
+        }
     }
     
-    if ($atchem2Exec) {
+    if (-not $USE_SIMULATED) {
         # Run no-field case
         Log "INFO" "Running no-field case..."
         Push-Location $noFieldDir
@@ -308,13 +343,22 @@ if ($RUN_ATCHEM2) {
         Push-Location $withFieldDir
         & $atchem2Exec | Tee-Object -FilePath $ATCHEM2_WITHFIELD_LOG
         Pop-Location
-    }
-    else {
-        Log "WARNING" "AtChem2 executable not found."
-        Log "INFO" "Generating simulated AtChem2 output for testing/visualization purposes..."
         
+        # If real outputs weren't generated, use simulated ones
+        if (-not (Test-Path (Join-Path -Path $noFieldDir -ChildPath "output.csv")) -or -not (Test-Path (Join-Path -Path $withFieldDir -ChildPath "output.csv"))) {
+            Log "WARNING" "Real AtChem2 output files not generated. Falling back to simulated outputs."
+            $USE_SIMULATED = $true
+        } else {
+            # Copy real outputs to results directory
+            Copy-Item -Path (Join-Path -Path $noFieldDir -ChildPath "output.csv") -Destination (Join-Path -Path $RESULTS_DIR -ChildPath "nofield_output.csv") -Force
+            Copy-Item -Path (Join-Path -Path $withFieldDir -ChildPath "output.csv") -Destination (Join-Path -Path $RESULTS_DIR -ChildPath "withfield_output.csv") -Force
+        }
+    }
+    
+    if ($USE_SIMULATED) {
         # Generate simulated data for analysis/visualization
-        python "$SCRIPTS_DIR\generate_simulated_output.py" --nofield $noFieldDir --withfield $withFieldDir --output-dir $RESULTS_DIR | Tee-Object -FilePath $ATCHEM2_NOFIELD_LOG
+        Log "INFO" "Generating simulated AtChem2 output..."
+        python "$SCRIPTS_DIR\generate_simulated_output.py" --nofield $noFieldDir --withfield $withFieldDir --output-dir $RESULTS_DIR --days $SIMULATION_DAYS | Tee-Object -FilePath $ATCHEM2_NOFIELD_LOG
         
         # Copy the simulated outputs to the expected locations
         Copy-Item -Path (Join-Path -Path $RESULTS_DIR -ChildPath "nofield_output.csv") -Destination (Join-Path -Path $ATCHEM2_DIR -ChildPath "nofield" | Join-Path -ChildPath "output.csv") -Force
@@ -325,8 +369,29 @@ if ($RUN_ATCHEM2) {
     
     Log "INFO" "AtChem2 simulations completed."
     
-    # Step 5: Analyze results
-    Log "INFO" "Analyzing results..."
+    # Step 5: Run electron trajectory analysis if not skipped
+    if (-not $SKIP_ELECTRON_ANALYSIS -and (Test-Path (Join-Path -Path $RESULTS_DIR -ChildPath "prebioticCosmic_nofield.root")) -and (Test-Path (Join-Path -Path $RESULTS_DIR -ChildPath "prebioticCosmic_field.root"))) {
+        Log "INFO" "Running electron trajectory analysis..."
+        
+        $noFieldElectronPath = Join-Path -Path $RESULTS_DIR -ChildPath "prebioticCosmic_nofield.root"
+        $withFieldElectronPath = Join-Path -Path $RESULTS_DIR -ChildPath "prebioticCosmic_field.root"
+        
+        python "$SCRIPTS_DIR\analyze_electron_trajectories.py" `
+            --nofield-electron $noFieldElectronPath `
+            --withfield-electron $withFieldElectronPath `
+            --nofield-ion $noFieldElectronPath `
+            --withfield-ion $withFieldElectronPath `
+            --output-dir $ELECTRON_ANALYSIS_DIR | Tee-Object -FilePath $ELECTRON_ANALYSIS_LOG
+            
+        Log "INFO" "Electron trajectory analysis completed."
+    } elseif ($SKIP_ELECTRON_ANALYSIS) {
+        Log "INFO" "Skipping electron trajectory analysis."
+    } else {
+        Log "WARNING" "Skipping electron trajectory analysis because GEANT4 output files not found."
+    }
+    
+    # Step 6: Analyze chemical results
+    Log "INFO" "Analyzing AtChem2 results..."
     
     # Check if output files exist
     $noFieldCsv = Join-Path -Path $ATCHEM2_DIR -ChildPath "nofield" | Join-Path -ChildPath "output.csv"
@@ -334,10 +399,10 @@ if ($RUN_ATCHEM2) {
     
     if ((Test-Path $noFieldCsv) -and (Test-Path $withFieldCsv)) {
         python "$SCRIPTS_DIR\analyze_results.py" --nofield $noFieldCsv --withfield $withFieldCsv --output-dir $ANALYSIS_DIR | Tee-Object -FilePath $ANALYSIS_LOG
-        Log "INFO" "Results analysis completed."
-    }
-    else {
-        Log "WARNING" "AtChem2 output files not found. Skipping analysis."
+        Log "INFO" "AtChem2 results analysis completed."
+    } else {
+        Log "ERROR" "AtChem2 output files not found. Analysis failed."
+        exit 1
     }
 }
 else {
@@ -346,3 +411,6 @@ else {
 
 Log "INFO" "Simulation completed! Logs are available in $LOGS_DIR"
 Log "INFO" "Results are available in $RESULTS_DIR and $ANALYSIS_DIR"
+if (-not $SKIP_ELECTRON_ANALYSIS) {
+    Log "INFO" "Electron trajectory analysis results are available in $ELECTRON_ANALYSIS_DIR"
+}
