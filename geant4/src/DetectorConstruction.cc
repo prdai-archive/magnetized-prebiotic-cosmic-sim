@@ -21,7 +21,7 @@ DetectorConstruction::DetectorConstruction(G4bool enableMagField)
       fFieldMgr(nullptr),
       fMagField(nullptr),
       fEnableMagField(enableMagField),
-      fMagFieldStrength(15.0 * tesla * 1e-6) // 10 μT as specified in the requirements
+      fMagFieldStrength(15.0 * tesla * 1e-6)
 {
     DefineMaterials();
 }

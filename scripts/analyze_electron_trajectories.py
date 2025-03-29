@@ -88,9 +88,12 @@ def read_electron_data_csv(filename):
 
         if all(col in df.columns for col in required_columns):
             data = {
-                "end_x": df["end_x"].values,
+                "end_x": df["final_x"].values,
                 "end_y": df["end_y"].values,
                 "end_z": df["end_z"].values,
+                "init_x": df["init_x"].values,
+                "init_y": df["init_y"].values,
+                "init_z": df["init_z"].values,
             }
 
             # Add optional columns if available

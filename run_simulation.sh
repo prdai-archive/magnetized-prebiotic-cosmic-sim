@@ -16,11 +16,13 @@ ATCHEM2_DIR="${SCRIPT_DIR}/atchem2"
 RESULTS_DIR="${SCRIPT_DIR}/results"
 ANALYSIS_DIR="${SCRIPT_DIR}/analysis"
 LOGS_DIR="${SCRIPT_DIR}/logs"
+ELECTRON_ANALYSIS_DIR="${SCRIPT_DIR}/analysis/electron_trajectories"
 
 # Create logs directory if it doesn't exist
 mkdir -p "${LOGS_DIR}"
 mkdir -p "${RESULTS_DIR}"
 mkdir -p "${ANALYSIS_DIR}"
+mkdir -p "${ELECTRON_ANALYSIS_DIR}"
 
 # Define timestamp for log files
 TIMESTAMP=$(date +"%Y%m%d_%H%M%S")
@@ -29,6 +31,7 @@ GEANT4_LOG="${LOGS_DIR}/geant4_${TIMESTAMP}.log"
 ATCHEM2_NOFIELD_LOG="${LOGS_DIR}/atchem2_nofield_${TIMESTAMP}.log"
 ATCHEM2_WITHFIELD_LOG="${LOGS_DIR}/atchem2_withfield_${TIMESTAMP}.log"
 ANALYSIS_LOG="${LOGS_DIR}/analysis_${TIMESTAMP}.log"
+ELECTRON_ANALYSIS_LOG="${LOGS_DIR}/electron_analysis_${TIMESTAMP}.log"
 
 # Logging function
 log() {
@@ -49,6 +52,7 @@ show_help() {
     echo "  --no-deps-check       Skip dependency checking"
     echo "  --simulation-days VALUE  Set number of days to simulate in AtChem2 (default: 20)"
     echo "  --force-simulated     Force the use of simulated AtChem2 output"
+    echo "  --skip-electron-analysis Skip the electron trajectory analysis"
     echo "  --help                Show this help message"
     exit 0
 }
@@ -62,11 +66,11 @@ setup_python_deps() {
     fi
 
     # Check if required packages are installed
-    python3 -c "import sys; packages = ['numpy', 'matplotlib', 'pandas', 'seaborn']; missing = [p for p in packages if p not in sys.modules and __import__(p, fromlist=['']) is None]; sys.exit(1 if missing else 0)" 2>/dev/null
+    python3 -c "import sys; packages = ['numpy', 'matplotlib', 'pandas', 'seaborn', 'uproot', 'awkward']; missing = [p for p in packages if p not in sys.modules and __import__(p, fromlist=['']) is None]; sys.exit(1 if missing else 0)" 2>/dev/null
 
     if [ $? -ne 0 ]; then
         log "INFO" "Installing required Python packages..."
-        pip install numpy matplotlib pandas seaborn | tee -a "${MAIN_LOG}"
+        pip install numpy matplotlib pandas seaborn uproot awkward | tee -a "${MAIN_LOG}"
     else
         log "INFO" "Required Python packages already installed."
     fi
@@ -119,6 +123,7 @@ PROTON_FLUX=1000000 # 1e6 protons/cm²/s
 NUM_EVENTS=10000
 SIMULATION_DAYS=20
 FORCE_SIMULATED=false
+SKIP_ELECTRON_ANALYSIS=false
 
 while [[ $# -gt 0 ]]; do
     case $1 in
@@ -148,6 +153,10 @@ while [[ $# -gt 0 ]]; do
         ;;
     --force-simulated)
         FORCE_SIMULATED=true
+        shift
+        ;;
+    --skip-electron-analysis)
+        SKIP_ELECTRON_ANALYSIS=true
         shift
         ;;
     --help)
@@ -338,8 +347,26 @@ if [ "$RUN_ATCHEM2" = true ]; then
 
     log "INFO" "AtChem2 simulations completed."
 
-    # Step 5: Analyze results
-    log "INFO" "Analyzing results..."
+    # Step 5: Run electron trajectory analysis if not skipped
+    if [ "$SKIP_ELECTRON_ANALYSIS" = false ] && [ -f "${RESULTS_DIR}/prebioticCosmic_nofield.root" ] && [ -f "${RESULTS_DIR}/prebioticCosmic_field.root" ]; then
+        log "INFO" "Running electron trajectory analysis..."
+
+        python ${SCRIPTS_DIR}/analyze_electron_trajectories.py \
+            --nofield-electron ${RESULTS_DIR}/prebioticCosmic_nofield.root \
+            --withfield-electron ${RESULTS_DIR}/prebioticCosmic_field.root \
+            --nofield-ion ${RESULTS_DIR}/prebioticCosmic_nofield.root \
+            --withfield-ion ${RESULTS_DIR}/prebioticCosmic_field.root \
+            --output-dir ${ELECTRON_ANALYSIS_DIR} | tee -a "${ELECTRON_ANALYSIS_LOG}"
+
+        log "INFO" "Electron trajectory analysis completed."
+    elif [ "$SKIP_ELECTRON_ANALYSIS" = true ]; then
+        log "INFO" "Skipping electron trajectory analysis."
+    else
+        log "WARNING" "Skipping electron trajectory analysis because GEANT4 output files not found."
+    fi
+
+    # Step 6: Analyze chemical results
+    log "INFO" "Analyzing AtChem2 results..."
 
     # Check if output files exist
     if [ -f "${ATCHEM2_DIR}/nofield/output.csv" ] && [ -f "${ATCHEM2_DIR}/withfield/output.csv" ]; then
@@ -348,7 +375,7 @@ if [ "$RUN_ATCHEM2" = true ]; then
             --withfield ${ATCHEM2_DIR}/withfield/output.csv \
             --output-dir ${ANALYSIS_DIR} | tee -a "${ANALYSIS_LOG}"
 
-        log "INFO" "Results analysis completed."
+        log "INFO" "AtChem2 results analysis completed."
     else
         log "ERROR" "AtChem2 output files not found. Analysis failed."
         exit 1
@@ -359,5 +386,8 @@ fi
 
 log "INFO" "Simulation completed! Logs are available in ${LOGS_DIR}"
 log "INFO" "Results are available in ${RESULTS_DIR} and ${ANALYSIS_DIR}"
+if [ "$SKIP_ELECTRON_ANALYSIS" = false ]; then
+    log "INFO" "Electron trajectory analysis results are available in ${ELECTRON_ANALYSIS_DIR}"
+fi
 
 exit 0
