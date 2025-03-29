@@ -38,6 +38,29 @@ RunAction::RunAction()
     analysisManager->CreateNtupleDColumn("Z_m");      // Z position (altitude) in meters
     analysisManager->CreateNtupleDColumn("Edep_keV"); // Energy deposition in keV
     analysisManager->FinishNtuple();
+
+    // Create a dedicated ntuple for electron trajectory tracking with high precision
+    analysisManager->CreateNtuple("Electrons", "Electron Trajectory Data");
+    analysisManager->CreateNtupleDColumn("EventID");
+    analysisManager->CreateNtupleDColumn("TrackID");
+    analysisManager->CreateNtupleDColumn("ParentID");
+    analysisManager->CreateNtupleDColumn("initX");      // Initial X position in mm
+    analysisManager->CreateNtupleDColumn("initY");      // Initial Y position in mm
+    analysisManager->CreateNtupleDColumn("initZ");      // Initial Z position (altitude) in mm
+    analysisManager->CreateNtupleDColumn("endX");       // Final X position in mm
+    analysisManager->CreateNtupleDColumn("endY");       // Final Y position in mm
+    analysisManager->CreateNtupleDColumn("endZ");       // Final Z position (altitude) in mm
+    analysisManager->CreateNtupleDColumn("initPx");     // Initial X momentum in MeV/c
+    analysisManager->CreateNtupleDColumn("initPy");     // Initial Y momentum in MeV/c
+    analysisManager->CreateNtupleDColumn("initPz");     // Initial Z momentum in MeV/c
+    analysisManager->CreateNtupleDColumn("endPx");      // Final X momentum in MeV/c
+    analysisManager->CreateNtupleDColumn("endPy");      // Final Y momentum in MeV/c
+    analysisManager->CreateNtupleDColumn("endPz");      // Final Z momentum in MeV/c
+    analysisManager->CreateNtupleDColumn("energy");     // Energy in keV
+    analysisManager->CreateNtupleDColumn("time");       // Time in ns
+    analysisManager->CreateNtupleDColumn("stepLength"); // Total track length in mm
+    analysisManager->CreateNtupleSColumn("process");    // Final process name
+    analysisManager->FinishNtuple();
 }
 
 RunAction::~RunAction()

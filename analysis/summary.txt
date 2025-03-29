@@ -4,10 +4,10 @@ Summary of Magnetic Field Effects on Prebiotic Chemistry
 Simulation Time: 20.0 days
 
 Final Concentrations:
-HCN   : 5.80e-05 (No Field) vs 7.67e-05 (With Field) => -32.2%
-N2O   : 6.96e-05 (No Field) vs 1.01e-04 (With Field) => -44.9%
-NO    : 5.00e-04 (No Field) vs 6.06e-04 (With Field) => -21.2%
-NO2   : 4.12e-03 (No Field) vs 5.87e-03 (With Field) => -42.4%
-NH    : 1.69e-05 (No Field) vs 2.54e-05 (With Field) => -50.4%
+HCN   : 5.11e-05 (No Field) vs 9.02e-05 (With Field) => -76.6%
+N2O   : 6.12e-05 (No Field) vs 6.81e-05 (With Field) => -11.4%
+NO    : 3.50e-04 (No Field) vs 4.88e-04 (With Field) => -39.2%
+NO2   : 2.51e-03 (No Field) vs 4.11e-03 (With Field) => -63.5%
+NH    : 1.51e-05 (No Field) vs 2.39e-05 (With Field) => -58.2%
 
-The largest effect was observed for NH: -50.4% difference
+The largest effect was observed for HCN: -76.6% difference
