@@ -8,7 +8,16 @@ calculates ionization rates for N2, CO2, and CH4.
 import argparse
 import os
 import pandas as pd
+import matplotlib
+
+# Force matplotlib to use a non-interactive backend for reliable image generation
+matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+import seaborn as sns
+
+# Set Seaborn style
+sns.set_theme(style="whitegrid")
+plt.rcParams.update({"font.size": 12})
 
 
 def read_geant4_data(filename):
@@ -34,10 +43,17 @@ def read_geant4_data(filename):
         except ImportError:
             print("Error: uproot package required for reading ROOT files")
             return None
+        except Exception as e:
+            print(f"Error reading ROOT file: {e}")
+            return None
     elif ext.lower() == ".csv":
         # Assume CSV has columns for altitude and counts
-        df = pd.read_csv(filename)
-        return df
+        try:
+            df = pd.read_csv(filename)
+            return df
+        except Exception as e:
+            print(f"Error reading CSV file: {e}")
+            return None
     else:
         print(f"Error: Unsupported file format: {ext}")
         return None
@@ -120,6 +136,9 @@ def generate_atchem2_photolysis(rates, output_file):
             reaction = reactions[material]
             lines.append(f"{reaction:<30} {rate:.6e}")
 
+    # Create output directory if it doesn't exist
+    os.makedirs(os.path.dirname(os.path.abspath(output_file)), exist_ok=True)
+
     # Write to file
     with open(output_file, "w") as f:
         f.write("\n".join(lines))
@@ -151,18 +170,27 @@ def main():
     parser.add_argument(
         "--plot", "-p", action="store_true", help="Generate visualization plots"
     )
+    parser.add_argument(
+        "--output-dir",
+        "-d",
+        default=".",
+        help="Directory to save visualization outputs",
+    )
 
     args = parser.parse_args()
 
     # Read GEANT4 data
+    print(f"Reading GEANT4 data from {args.input}...")
     data = read_geant4_data(args.input)
     if data is None:
+        print("Failed to read input data.")
         return 1
 
     # Define material fractions (from detector construction)
     material_fractions = {"N2": 0.80, "CO2": 0.15, "CH4": 0.05}
 
     # Calculate ionization rates
+    print("Calculating ionization rates...")
     rates = calculate_ionization_rates(data, args.flux, material_fractions)
 
     # Generate AtChem2 photolysis file
@@ -170,28 +198,100 @@ def main():
 
     # Optional: generate visualization
     if args.plot:
-        plt.figure(figsize=(10, 6))
+        print("Generating visualizations...")
+        # Create output directory if it doesn't exist
+        os.makedirs(args.output_dir, exist_ok=True)
+
+        # Use seaborn for better styling
+        fig = plt.figure(figsize=(12, 10))
 
         # Ionization altitude distribution
-        plt.subplot(1, 2, 1)
-        plt.bar(data["altitude_km"], data["ionization_events"])
-        plt.xlabel("Altitude (km)")
-        plt.ylabel("Ionization Events")
-        plt.title("Ionization Altitude Distribution")
+        ax1 = plt.subplot(2, 1, 1)
+        sns.barplot(
+            x=data["altitude_km"],
+            y=data["ionization_events"],
+            ax=ax1,
+            color="cornflowerblue",
+        )
+        ax1.set_xlabel("Altitude (km)", fontsize=14)
+        ax1.set_ylabel("Ionization Events", fontsize=14)
+        ax1.set_title(
+            "Ionization Altitude Distribution", fontsize=16, fontweight="bold"
+        )
+
+        # Add grid
+        ax1.grid(True, linestyle="--", alpha=0.7)
+
+        # Limit x labels for better readability
+        if len(data["altitude_km"]) > 20:
+            ax1.set_xticks(ax1.get_xticks()[::2])
 
         # Ionization rates by component
-        plt.subplot(1, 2, 2)
-        plt.bar(rates["material"], rates["ionization_rate"])
-        plt.xlabel("Material")
-        plt.ylabel("Ionization Rate (cm⁻³ s⁻¹)")
-        plt.title("Ionization Rates")
+        ax2 = plt.subplot(2, 1, 2)
+        colors = sns.color_palette("Set2", len(rates["material"]))
+        bars = sns.barplot(
+            x=rates["material"],
+            y=rates["ionization_rate"],
+            ax=ax2,
+            palette=colors,
+            width=0.6,
+        )
+        ax2.set_xlabel("Atmospheric Component", fontsize=14)
+        ax2.set_ylabel("Ionization Rate (cm⁻³ s⁻¹)", fontsize=14)
+        ax2.set_title(
+            "Ionization Rates by Atmospheric Component", fontsize=16, fontweight="bold"
+        )
 
-        plt.tight_layout()
-        plt.savefig("ionization_analysis.png")
+        # Add value labels on top of bars
+        for i, bar in enumerate(bars.patches):
+            ax2.text(
+                bar.get_x() + bar.get_width() / 2,
+                bar.get_height() + bar.get_height() * 0.05,
+                f"{rates['ionization_rate'][i]:.2e}",
+                ha="center",
+                fontsize=10,
+                fontweight="bold",
+            )
+
+        # Add info about simulation parameters
+        fig.text(
+            0.5,
+            0.02,
+            f"Simulation with proton flux: {args.flux:.1e} protons/cm²/s",
+            ha="center",
+            fontsize=12,
+        )
+
+        plt.tight_layout(rect=[0, 0.03, 1, 0.97])
+
+        # Save to both the current directory and the specified output directory
+        figure_path = os.path.join(args.output_dir, "ionization_analysis.png")
+        plt.savefig(figure_path, dpi=300, bbox_inches="tight")
+
+        # If output_dir is not the current directory, also save to current directory
+        if args.output_dir != "." and args.output_dir != os.getcwd():
+            plt.savefig("ionization_analysis.png", dpi=300, bbox_inches="tight")
+
         plt.close()
+        print(f"Plots saved to {figure_path}")
 
-        print("Plots saved to ionization_analysis.png")
+        # Create a pie chart showing the material fractions
+        plt.figure(figsize=(8, 8))
+        plt.pie(
+            material_fractions.values(),
+            labels=[f"{m} ({f * 100:.1f}%)" for m, f in material_fractions.items()],
+            autopct="%1.1f%%",
+            startangle=90,
+            colors=sns.color_palette("Set2", len(material_fractions)),
+        )
+        plt.title("Atmospheric Composition", fontsize=16, fontweight="bold")
 
+        composition_path = os.path.join(args.output_dir, "atmospheric_composition.png")
+        plt.savefig(composition_path, dpi=300, bbox_inches="tight")
+        plt.close()
+        print(f"Atmospheric composition chart saved to {composition_path}")
+
+    print("Processing complete!")
     return 0
 
 

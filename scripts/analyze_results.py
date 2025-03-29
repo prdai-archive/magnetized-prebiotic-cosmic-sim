@@ -12,8 +12,17 @@ import argparse
 import os
 import numpy as np
 import pandas as pd
+import matplotlib
+
+# Force matplotlib to use a non-interactive backend for reliable image generation
+matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.ticker import ScalarFormatter
+import seaborn as sns
+
+# Set visual style for more appealing plots
+sns.set_theme(style="whitegrid")
+plt.rcParams.update({"font.size": 12})
 
 
 def read_atchem2_output(filename):
@@ -58,15 +67,24 @@ def compare_results(nofield_file, withfield_file, output_dir):
             continue
 
         plt.figure(figsize=(10, 6))
-        plt.plot(nofield_data["time_d"], nofield_data[species], "b-", label="No Field")
         plt.plot(
-            withfield_data["time_d"], withfield_data[species], "r--", label="With Field"
+            nofield_data["time_d"],
+            nofield_data[species],
+            "b-",
+            linewidth=2.5,
+            label="No Field",
         )
-
-        plt.xlabel("Time (days)")
-        plt.ylabel(f"{species} Concentration (molecules/cm³)")
-        plt.title(f"Temporal Evolution of {species}")
-        plt.legend()
+        plt.plot(
+            withfield_data["time_d"],
+            withfield_data[species],
+            "r--",
+            linewidth=2.5,
+            label="With Field",
+        )
+        plt.xlabel("Time (days)", fontsize=14)
+        plt.ylabel(f"{species} Concentration (molecules/cm³)", fontsize=14)
+        plt.title(f"Temporal Evolution of {species}", fontsize=16, fontweight="bold")
+        plt.legend(fontsize=12)
         plt.grid(True, alpha=0.3)
 
         # Use logarithmic y-scale if values span multiple orders of magnitude
@@ -79,7 +97,7 @@ def compare_results(nofield_file, withfield_file, output_dir):
             plt.gca().yaxis.set_major_formatter(ScalarFormatter())
 
         plt.tight_layout()
-        plt.savefig(os.path.join(output_dir, f"{species}_evolution.png"))
+        plt.savefig(os.path.join(output_dir, f"{species}_evolution.png"), dpi=300)
         plt.close()
 
     # 2. Bar chart comparing final concentrations of each species
@@ -115,28 +133,33 @@ def compare_results(nofield_file, withfield_file, output_dir):
     x = np.arange(len(final_df))
     width = 0.35
 
+    # Use colorblind-friendly colors
+    colors = sns.color_palette("colorblind", 2)
+
     plt.bar(
         x - width / 2,
         final_df["nofield"],
         width,
         label="No Field",
-        color="blue",
-        alpha=0.7,
+        color=colors[0],
+        alpha=0.8,
     )
     plt.bar(
         x + width / 2,
         final_df["withfield"],
         width,
         label="With Field",
-        color="red",
-        alpha=0.7,
+        color=colors[1],
+        alpha=0.8,
     )
 
-    plt.xlabel("Species")
-    plt.ylabel("Final Concentration (molecules/cm³)")
-    plt.title("Comparison of Final Species Concentrations")
-    plt.xticks(x, final_df["species"])
-    plt.legend()
+    plt.xlabel("Species", fontsize=14)
+    plt.ylabel("Final Concentration (molecules/cm³)", fontsize=14)
+    plt.title(
+        "Comparison of Final Species Concentrations", fontsize=16, fontweight="bold"
+    )
+    plt.xticks(x, final_df["species"], fontsize=12)
+    plt.legend(fontsize=12)
 
     # Add percentage difference labels
     for i, row in final_df.iterrows():
@@ -145,10 +168,12 @@ def compare_results(nofield_file, withfield_file, output_dir):
             max(row["nofield"], row["withfield"]) * 1.05,
             f"{row['percent_diff']:.1f}%",
             ha="center",
+            fontsize=12,
+            fontweight="bold",
         )
 
     plt.tight_layout()
-    plt.savefig(os.path.join(output_dir, "final_concentrations.png"))
+    plt.savefig(os.path.join(output_dir, "final_concentrations.png"), dpi=300)
     plt.close()
 
     # 3. Save summary table
