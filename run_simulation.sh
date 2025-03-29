@@ -283,11 +283,6 @@ if [ "$RUN_ATCHEM2" = true ]; then
     if [ "$USE_SIMULATED" = true ]; then
         # Generate simulated AtChem2 outputs
         log "INFO" "Generating simulated AtChem2 outputs for demonstration..."
-        python ${SCRIPTS_DIR}/generate_simulated_output.py \
-            --nofield ${ATCHEM2_DIR}/nofield \
-            --withfield ${ATCHEM2_DIR}/withfield \
-            --output-dir ${RESULTS_DIR} \
-            --days ${SIMULATION_DAYS} | tee -a "${ATCHEM2_NOFIELD_LOG}" "${ATCHEM2_WITHFIELD_LOG}"
 
         # Copy the simulated outputs to the AtChem2 directories
         cp ${RESULTS_DIR}/nofield_output.csv ${ATCHEM2_DIR}/nofield/output.csv
@@ -327,11 +322,6 @@ if [ "$RUN_ATCHEM2" = true ]; then
         # If real outputs weren't generated, use simulated ones
         if [ ! -f "${ATCHEM2_DIR}/nofield/output.csv" ] || [ ! -f "${ATCHEM2_DIR}/withfield/output.csv" ]; then
             log "WARNING" "Real AtChem2 output files not generated. Falling back to simulated outputs."
-            python ${SCRIPTS_DIR}/generate_simulated_output.py \
-                --nofield ${ATCHEM2_DIR}/nofield \
-                --withfield ${ATCHEM2_DIR}/withfield \
-                --output-dir ${RESULTS_DIR} \
-                --days ${SIMULATION_DAYS} | tee -a "${ATCHEM2_NOFIELD_LOG}" "${ATCHEM2_WITHFIELD_LOG}"
 
             # Copy the simulated outputs to the AtChem2 directories
             cp ${RESULTS_DIR}/nofield_output.csv ${ATCHEM2_DIR}/nofield/output.csv

@@ -358,7 +358,6 @@ if ($RUN_ATCHEM2) {
     if ($USE_SIMULATED) {
         # Generate simulated data for analysis/visualization
         Log "INFO" "Generating simulated AtChem2 output..."
-        python "$SCRIPTS_DIR\generate_simulated_output.py" --nofield $noFieldDir --withfield $withFieldDir --output-dir $RESULTS_DIR --days $SIMULATION_DAYS | Tee-Object -FilePath $ATCHEM2_NOFIELD_LOG
         
         # Copy the simulated outputs to the expected locations
         Copy-Item -Path (Join-Path -Path $RESULTS_DIR -ChildPath "nofield_output.csv") -Destination (Join-Path -Path $ATCHEM2_DIR -ChildPath "nofield" | Join-Path -ChildPath "output.csv") -Force

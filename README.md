@@ -25,8 +25,6 @@ magnetized-prebiotic-cosmic-sim/
 ├── scripts/              # Processing and analysis scripts
 │   ├── analyze_electron_trajectories.py  # Analysis of electron paths
 │   ├── analyze_results.py                # Chemical analysis
-│   ├── generate_atchem2_input.py         # AtChem2 config generator
-│   ├── generate_simulated_output.py      # Fallback data generator
 │   └── process_geant4_output.py          # GEANT4 data processor
 ├── atchem2/              # AtChem2 chemical simulations
 │   ├── nofield/          # No-field case configuration and results
@@ -154,7 +152,6 @@ This project is designed to be robust and user-friendly:
 - `generate_atchem2_input.py`: Creates chemical mechanism files for AtChem2
 - `analyze_electron_trajectories.py`: Analyzes how magnetic fields affect electron motion
 - `analyze_results.py`: Compares chemical evolution with/without magnetic fields
-- `generate_simulated_output.py`: Creates realistic simulated outputs when AtChem2 is unavailable
 
 ## License
 
