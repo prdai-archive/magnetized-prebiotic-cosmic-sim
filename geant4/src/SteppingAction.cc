@@ -1,20 +1,91 @@
 #include "SteppingAction.hh"
 #include "RunAction.hh"
+#include "DetectorConstruction.hh"
 #include "G4Step.hh"
 #include "G4RunManager.hh"
 #include "G4SystemOfUnits.hh"
 #include "G4AnalysisManager.hh"
 #include "G4VProcess.hh"
 #include "G4Electron.hh"
+#include "G4StepPoint.hh"
+#include "G4Material.hh"
+#include <cmath> // For std::abs
 
-SteppingAction::SteppingAction(RunAction *runAction)
+SteppingAction::SteppingAction(RunAction *runAction, DetectorConstruction *detector)
     : G4UserSteppingAction(),
-      fRunAction(runAction)
+      fRunAction(runAction),
+      fDetector(detector),
+      fNumAltitudeBins(40), // Increased resolution from 20 to 40 bins
+      fMinAltitude(-10.0),  // Min altitude in km
+      fMaxAltitude(10.0),   // Max altitude in km
+      fAltitudeBinWidth((fMaxAltitude - fMinAltitude) / fNumAltitudeBins)
 {
+    // Initialize altitude bins for ionization tracking
+    InitializeAltitudeBins(fNumAltitudeBins, fMinAltitude, fMaxAltitude);
+
+    // Also initialize the RunAction altitude bins
+    fRunAction->InitializeAltitudeBins(fNumAltitudeBins, fMinAltitude, fMaxAltitude);
 }
 
 SteppingAction::~SteppingAction()
 {
+}
+
+void SteppingAction::InitializeAltitudeBins(G4int numBins, G4double minAlt, G4double maxAlt)
+{
+    fAltitudeIonizationData.clear();
+    fNumAltitudeBins = numBins;
+    fMinAltitude = minAlt;
+    fMaxAltitude = maxAlt;
+    fAltitudeBinWidth = (maxAlt - minAlt) / numBins;
+
+    // Initialize bins
+    for (G4int i = 0; i < numBins; i++)
+    {
+        AltitudeIonization data;
+        data.minAltitude = fMinAltitude + i * fAltitudeBinWidth;
+        data.maxAltitude = data.minAltitude + fAltitudeBinWidth;
+        data.ionizationCount = 0;
+        data.energyDeposited = 0.0;
+        data.n2IonizationCount = 0;
+        data.co2IonizationCount = 0;
+        data.ch4IonizationCount = 0;
+
+        fAltitudeIonizationData.push_back(data);
+    }
+}
+
+void SteppingAction::RecordIonizationByAltitude(G4double altitude, G4double edep, const G4String &material)
+{
+    // Convert altitude to km
+    G4double altKm = altitude / km;
+
+    // Find appropriate bin
+    if (altKm >= fMinAltitude && altKm < fMaxAltitude)
+    {
+        G4int bin = static_cast<G4int>((altKm - fMinAltitude) / fAltitudeBinWidth);
+
+        if (bin >= 0 && bin < fNumAltitudeBins)
+        {
+            // Update bin data
+            fAltitudeIonizationData[bin].ionizationCount++;
+            fAltitudeIonizationData[bin].energyDeposited += edep;
+
+            // Update gas-specific counters
+            if (material.find("N2") != G4String::npos)
+            {
+                fAltitudeIonizationData[bin].n2IonizationCount++;
+            }
+            else if (material.find("CO2") != G4String::npos)
+            {
+                fAltitudeIonizationData[bin].co2IonizationCount++;
+            }
+            else if (material.find("CH4") != G4String::npos)
+            {
+                fAltitudeIonizationData[bin].ch4IonizationCount++;
+            }
+        }
+    }
 }
 
 void SteppingAction::UserSteppingAction(const G4Step *step)
@@ -29,9 +100,31 @@ void SteppingAction::UserSteppingAction(const G4Step *step)
     // Get time information
     G4double stepTime = step->GetPreStepPoint()->GetGlobalTime();
 
-    // Get material information
-    const G4Material *material = step->GetPreStepPoint()->GetMaterial();
-    G4String materialName = material->GetName();
+    // Get material information from atmospheric layer database
+    G4Material *material = nullptr;
+    G4String materialName;
+
+    if (fDetector)
+    {
+        // Use detector's altitude-specific material lookup
+        material = fDetector->GetAtmosphericMaterial(altitude);
+        if (material)
+        {
+            materialName = material->GetName();
+        }
+        else
+        {
+            // Fallback to step's material if detector lookup fails
+            material = step->GetPreStepPoint()->GetMaterial();
+            materialName = material->GetName();
+        }
+    }
+    else
+    {
+        // Fallback to step's material if detector is not available
+        material = step->GetPreStepPoint()->GetMaterial();
+        materialName = material->GetName();
+    }
 
     // Get particle information
     G4Track *track = step->GetTrack();
@@ -40,9 +133,68 @@ void SteppingAction::UserSteppingAction(const G4Step *step)
     // Get analysis manager
     G4AnalysisManager *analysisManager = G4AnalysisManager::Instance();
 
+    // IMPROVED BOUNDARY HANDLING
+    // Check if particle is at a boundary
+    G4StepPoint *postStepPoint = step->GetPostStepPoint();
+    if (postStepPoint && postStepPoint->GetStepStatus() == fGeomBoundary)
+    {
+        // Check if this boundary is the world boundary (simulation edge)
+        const G4VPhysicalVolume *postPV = postStepPoint->GetPhysicalVolume();
+        const G4VPhysicalVolume *prePV = step->GetPreStepPoint()->GetPhysicalVolume();
+
+        // If postPV is null or different from prePV, we're at a real boundary
+        if (!postPV || postPV->GetName() == "World" || prePV != postPV)
+        {
+            // Collect particle data before termination
+            G4double energy = track->GetKineticEnergy();
+            G4int trackID = track->GetTrackID();
+            G4int parentID = track->GetParentID();
+            G4ThreeVector momentum = track->GetMomentum();
+            G4ThreeVector direction = momentum.unit();
+            G4double directionZ = direction.z(); // Direction along Z axis (-1 to +1)
+
+            // Record boundary escape data in a special ntuple
+            try
+            {
+                // Store data about particles escaping the simulation domain
+                G4int eventID = G4RunManager::GetRunManager()->GetCurrentEvent()->GetEventID();
+                analysisManager->FillNtupleDColumn(3, 0, (G4double)eventID);
+                analysisManager->FillNtupleDColumn(3, 1, (G4double)trackID);
+                analysisManager->FillNtupleDColumn(3, 2, pos.x() / m);
+                analysisManager->FillNtupleDColumn(3, 3, pos.y() / m);
+                analysisManager->FillNtupleDColumn(3, 4, pos.z() / m);
+                analysisManager->FillNtupleDColumn(3, 5, energy / MeV);
+                analysisManager->FillNtupleDColumn(3, 6, momentum.x() / MeV);
+                analysisManager->FillNtupleDColumn(3, 7, momentum.y() / MeV);
+                analysisManager->FillNtupleDColumn(3, 8, momentum.z() / MeV);
+                analysisManager->FillNtupleSColumn(3, 9, particleName);
+                analysisManager->AddNtupleRow(3);
+
+                // Additionally record this boundary escape in RunAction for altitude-based statistics
+                fRunAction->RecordBoundaryEscape(altitude / km, energy / MeV, directionZ);
+
+                // Print debug information about boundary escape
+                G4cout << "Particle " << particleName << " (track " << trackID
+                       << ") escaped at boundary: altitude = " << altitude / km
+                       << " km, energy = " << energy / MeV << " MeV, direction = "
+                       << directionZ << G4endl;
+            }
+            catch (...)
+            {
+                G4cerr << "Error filling boundary escape data ntuple" << G4endl;
+            }
+
+            // Kill the track to prevent reflection/bouncing at simulation boundaries
+            track->SetTrackStatus(fStopAndKill);
+        }
+    }
+
     // Record energy deposition by altitude (if any)
     if (edep > 0.0)
     {
+        // Get the atmospheric properties at this altitude from the detector
+        G4double density = fDetector ? fDetector->GetAtmosphericDensity(altitude) : 0.0;
+
         // Fill histogram with altitude vs energy deposition (in keV)
         analysisManager->FillH2(0, altitude / km, edep / keV);
 
@@ -55,50 +207,80 @@ void SteppingAction::UserSteppingAction(const G4Step *step)
         // Fill time-resolved energy deposition
         analysisManager->FillH2(4, stepTime / ns, edep / keV);
 
-        // Optionally track which gas component received the energy deposit
-        if (materialName == "PrebioticAir")
+        // Handle energy deposition by material type - enhanced for multi-layer atmosphere
+        if (materialName.find("AtmoLayer") != G4String::npos || materialName == "PrebioticAir")
         {
-            // Could add specialized histograms for energy in specific gases if needed
+            // Look for specific gas components in the material
+            G4String gasType = "Unknown";
+            if (materialName.find("N2") != G4String::npos)
+            {
+                gasType = "N2";
+            }
+            else if (materialName.find("CO2") != G4String::npos)
+            {
+                gasType = "CO2";
+            }
+            else if (materialName.find("CH4") != G4String::npos)
+            {
+                gasType = "CH4";
+            }
+
+            // Fill histograms for this specific gas component if identified
+            if (gasType != "Unknown")
+            {
+                // Could add specialized histograms here if needed
+            }
         }
     }
 
-    // Track ionization events specifically
+    // Enhanced tracking of ionization events specifically, with altitude segmentation
     const G4VProcess *process = step->GetPostStepPoint()->GetProcessDefinedStep();
     if (process)
     {
         G4String processName = process->GetProcessName();
 
         // Check if this is an ionization process
-        if (processName == "ionIoni")
+        if (processName == "ionIoni" || processName.find("Ion") != G4String::npos)
         {
             // Record ionization altitude in histogram
             analysisManager->FillH1(0, altitude / km);
 
-            // If we want to distinguish which gas was ionized (for chemistry modeling)
-            if (materialName == "PrebioticAir")
+            // Calculate altitude bin with higher resolution for detailed analysis
+            G4int altBin = static_cast<G4int>((altitude / km - fMinAltitude) / fAltitudeBinWidth);
+
+            // Fill detailed ionization rate by altitude histogram - for visualization
+            if (altBin >= 0 && altBin < fNumAltitudeBins)
             {
-                // Here we could increment counters for specific gas ionizations
-                // based on microscopic analysis, but for now we just bin by altitude
-                analysisManager->FillH1(1, altitude / km);
+                analysisManager->FillH1(5, fMinAltitude + altBin * fAltitudeBinWidth + fAltitudeBinWidth / 2.0); // Center of bin
+            }
 
-                // Fill detailed information in ntuple if available
-                G4int eventID = G4RunManager::GetRunManager()->GetCurrentEvent()->GetEventID();
-                try
-                {
-                    analysisManager->FillNtupleDColumn(0, (G4double)eventID);
-                    analysisManager->FillNtupleDColumn(1, pos.x() / m);
-                    analysisManager->FillNtupleDColumn(2, pos.y() / m);
-                    analysisManager->FillNtupleDColumn(3, pos.z() / m);
-                    analysisManager->FillNtupleDColumn(4, edep / keV);
-                    analysisManager->FillNtupleDColumn(5, stepTime / ns); // NEW: Add time data
+            // Record ionization in our altitude tracking system
+            RecordIonizationByAltitude(altitude, edep, materialName);
 
-                    // Add row to ntuple
-                    analysisManager->AddNtupleRow(0);
-                }
-                catch (...)
-                {
-                    // Silent catch in case ntuple structure is not as expected
-                }
+            // Also record the ionization in the RunAction for permanent storage
+            fRunAction->RecordIonizationByAltitude(altitude, edep, materialName);
+
+            // Fill basic ionization histogram and detailed information in ntuple
+            analysisManager->FillH1(1, altitude / km);
+            G4int eventID = G4RunManager::GetRunManager()->GetCurrentEvent()->GetEventID();
+
+            try
+            {
+                // Fill event-level ntuple with more detailed data
+                analysisManager->FillNtupleDColumn(0, 0, (G4double)eventID);
+                analysisManager->FillNtupleDColumn(0, 1, pos.x() / m);
+                analysisManager->FillNtupleDColumn(0, 2, pos.y() / m);
+                analysisManager->FillNtupleDColumn(0, 3, pos.z() / m);
+                analysisManager->FillNtupleDColumn(0, 4, edep / keV);
+                analysisManager->FillNtupleDColumn(0, 5, stepTime / ns);
+                analysisManager->FillNtupleDColumn(0, 6, (G4double)altBin);
+                analysisManager->FillNtupleSColumn(0, 7, materialName); // Store material name
+                analysisManager->AddNtupleRow(0);
+            }
+            catch (...)
+            {
+                // Silent catch in case ntuple structure is not as expected
+                G4cerr << "Error filling ionization ntuple" << G4endl;
             }
         }
     }
@@ -107,7 +289,6 @@ void SteppingAction::UserSteppingAction(const G4Step *step)
     if (track->GetDefinition() == G4Electron::Definition())
     {
         // For electrons, we track detailed spatial and time information
-
         // Record electron time distribution
         analysisManager->FillH1(3, stepTime / ns);
 
@@ -144,7 +325,7 @@ void SteppingAction::UserSteppingAction(const G4Step *step)
                     initMom.x() / MeV,
                     initMom.y() / MeV,
                     initMom.z() / MeV,
-                    startTime / ns); // NEW: Store start time
+                    startTime / ns);
             }
 
             // Check if this is the last step for this electron
@@ -157,7 +338,7 @@ void SteppingAction::UserSteppingAction(const G4Step *step)
                 G4double energy = track->GetKineticEnergy() / keV;
                 G4double time = track->GetGlobalTime() / ns;
                 G4double stepLength = track->GetTrackLength() / mm;
-                G4double endTime = track->GetGlobalTime() / ns; // NEW: Track end time
+                G4double endTime = track->GetGlobalTime() / ns;
 
                 // Process name that ended the track
                 G4String processName = "unknown";
@@ -170,10 +351,18 @@ void SteppingAction::UserSteppingAction(const G4Step *step)
                 auto it = fElectronInitData.find(trackID);
                 if (it != fElectronInitData.end())
                 {
-                    // Using structured binding for cleaner code
+                    // Extract the initial data
                     auto [initX, initY, initZ, initPx, initPy, initPz, startTime] = it->second;
 
-                    // Now we can fill the Electrons ntuple (ntuple ID = 1)
+                    // Calculate mid-points for visualization
+                    G4double midX = (initX + finalPos.x() / mm) / 2.0;
+                    G4double midY = (initY + finalPos.y() / mm) / 2.0;
+                    G4double midZ = (initZ + finalPos.z() / mm) / 2.0;
+
+                    // Determine the altitude layer this electron traversed
+                    G4double avgAltitude = (initZ + finalPos.z() / mm) / 2.0 / 1000.0; // Convert to km
+
+                    // Fill the Electrons ntuple (ntuple ID = 1)
                     try
                     {
                         analysisManager->FillNtupleDColumn(1, 0, (G4double)eventID);
@@ -195,11 +384,27 @@ void SteppingAction::UserSteppingAction(const G4Step *step)
                         analysisManager->FillNtupleDColumn(1, 16, time);
                         analysisManager->FillNtupleDColumn(1, 17, stepLength);
                         analysisManager->FillNtupleSColumn(1, 18, processName);
-                        analysisManager->FillNtupleDColumn(1, 19, startTime); // NEW: Fill start time
-                        analysisManager->FillNtupleDColumn(1, 20, endTime);   // NEW: Fill end time
+                        analysisManager->FillNtupleDColumn(1, 19, startTime);
+                        analysisManager->FillNtupleDColumn(1, 20, endTime);
+                        analysisManager->FillNtupleDColumn(1, 21, midX); // Added midpoint data
+                        analysisManager->FillNtupleDColumn(1, 22, midY);
+                        analysisManager->FillNtupleDColumn(1, 23, midZ);
+                        analysisManager->FillNtupleDColumn(1, 24, endTime - startTime); // Lifetime
+
+                        // Add altitude bin information
+                        G4double altKm = finalPos.z() / km;
+                        G4int altBin = static_cast<G4int>((altKm - fMinAltitude) / fAltitudeBinWidth);
+                        if (altBin >= 0 && altBin < fNumAltitudeBins)
+                        {
+                            analysisManager->FillNtupleDColumn(1, 25, (G4double)altBin);
+                        }
+                        else
+                        {
+                            analysisManager->FillNtupleDColumn(1, 25, -1.0); // Invalid bin
+                        }
 
                         // Add the row to the ntuple
-                        analysisManager->AddNtupleRow(1); // Explicitly specify ntuple ID for Electrons
+                        analysisManager->AddNtupleRow(1);
                     }
                     catch (...)
                     {

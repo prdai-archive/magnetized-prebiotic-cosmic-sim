@@ -3,6 +3,8 @@
 #include "RunAction.hh"
 #include "EventAction.hh"
 #include "SteppingAction.hh"
+#include "DetectorConstruction.hh"
+#include "G4RunManager.hh"
 #include "G4SystemOfUnits.hh"
 
 ActionInitialization::ActionInitialization(double energy)
@@ -37,7 +39,12 @@ void ActionInitialization::Build() const
     EventAction *eventAction = new EventAction(runAction);
     SetUserAction(eventAction);
 
+    // Get detector construction from run manager
+    const DetectorConstruction *detConstruction =
+        static_cast<const DetectorConstruction *>(G4RunManager::GetRunManager()->GetUserDetectorConstruction());
+
     // SteppingAction - where we track ionization and energy deposition
-    SteppingAction *steppingAction = new SteppingAction(runAction);
+    // Now needs both RunAction and DetectorConstruction for altitude-segmented tracking
+    SteppingAction *steppingAction = new SteppingAction(runAction, const_cast<DetectorConstruction *>(detConstruction));
     SetUserAction(steppingAction);
 }

@@ -9,6 +9,7 @@ ATCHEM2_DIR="$SCRIPT_DIR/atchem2"
 RESULTS_DIR="$SCRIPT_DIR/results"
 ANALYSIS_DIR="$SCRIPT_DIR/analysis"
 LOGS_DIR="$SCRIPT_DIR/logs"
+DATA_DIR="$SCRIPT_DIR/data"
 ELECTRON_ANALYSIS_DIR="$ANALYSIS_DIR/electron_trajectories"
 ELECTRON_TIME_ANALYSIS_DIR="$ANALYSIS_DIR/electron_time_effects"
 REQUIREMENTS_FILE="$SCRIPT_DIR/requirements.txt"
@@ -18,6 +19,7 @@ VENV_DIR="$SCRIPT_DIR/.venv"
 mkdir -p "$RESULTS_DIR"
 mkdir -p "$ANALYSIS_DIR"
 mkdir -p "$LOGS_DIR"
+mkdir -p "$DATA_DIR"
 mkdir -p "$ELECTRON_ANALYSIS_DIR"
 mkdir -p "$ELECTRON_TIME_ANALYSIS_DIR"
 
@@ -30,6 +32,7 @@ ATCHEM2_NOFIELD_LOG="$LOGS_DIR/atchem2_nofield_${TIMESTAMP}.log"
 ATCHEM2_WITHFIELD_LOG="$LOGS_DIR/atchem2_withfield_${TIMESTAMP}.log"
 ELECTRON_ANALYSIS_LOG="$LOGS_DIR/electron_analysis_${TIMESTAMP}.log"
 ELECTRON_TIME_ANALYSIS_LOG="$LOGS_DIR/electron_time_analysis_${TIMESTAMP}.log"
+VARIATION_METRICS_LOG="$LOGS_DIR/variation_metrics_${TIMESTAMP}.log"
 
 # Default values
 RUN_GEANT4=true
@@ -41,8 +44,9 @@ FORCE_SIMULATED=false
 SKIP_ELECTRON_ANALYSIS=false
 SKIP_DEPS_CHECK=false
 BURST_MODE=true
-BURST_DURATION=1.0 # microseconds
-ENERGY=100         # MeV
+BURST_DURATION=1.0  # microseconds
+ENERGY=100          # MeV
+USE_VARIATIONS=true # Flag to use atmospheric/cosmic ray variations from Variations.md
 
 # Function for logging
 log() {
@@ -60,7 +64,7 @@ show_help() {
     echo "  --no-geant4           Skip GEANT4 simulation"
     echo "  --no-atchem2          Skip AtChem2 simulation"
     echo "  --proton-flux VALUE   Set proton flux (default: 1e6 protons/cm²/s)"
-    echo "  --events VALUE        Set number of events (default: 10000)"
+    echo "  --events VALUE        Set number of events (default: 1000)"
     echo "  --simulation-days VALUE  Set number of days to simulate in AtChem2 (default: 20)"
     echo "  --energy VALUE        Set proton energy in MeV (default: 100)"
     echo "  --force-simulated     Force the use of simulated AtChem2 output"
@@ -68,6 +72,7 @@ show_help() {
     echo "  --continuous-beam     Use continuous beam instead of burst mode"
     echo "  --burst-duration VALUE  Set burst duration in microseconds (default: 1.0)"
     echo "  --no-deps-check       Skip dependency checking"
+    echo "  --no-variations       Do not use atmospheric variations from Variations.md"
     echo "  --help                Show this help message"
     exit 0
 }
@@ -101,6 +106,7 @@ while [[ "$#" -gt 0 ]]; do
         shift
         ;;
     --no-deps-check) SKIP_DEPS_CHECK=true ;;
+    --no-variations) USE_VARIATIONS=false ;;
     --help) show_help ;;
     *)
         echo "Unknown parameter: $1"
@@ -164,13 +170,56 @@ check_geant4() {
     fi
 }
 
+# Process atmospheric and cosmic ray variation data
+process_variations() {
+    log "INFO" "Processing atmospheric and cosmic ray variation data from Variations.md..."
+
+    # Activate virtual environment if it exists
+    if [ -d "$VENV_DIR" ]; then
+        source "$VENV_DIR/bin/activate"
+    fi
+
+    # Run the import script
+    python3 "$SCRIPTS_DIR/import_variation_metrics.py" | tee -a "$VARIATION_METRICS_LOG"
+
+    # Check if script executed successfully
+    if [ $? -ne 0 ]; then
+        log "WARNING" "Failed to process variation metrics. Continuing with default values."
+    else
+        log "INFO" "Successfully processed variation metrics."
+
+        # Check if cosmic ray parameters exist and update proton flux if applicable
+        if [ -f "$DATA_DIR/cosmic_ray_parameters.json" ]; then
+            # Extract GCR flux density using jq if available
+            if command -v jq &>/dev/null; then
+                GCR_FLUX=$(jq -r '.flux_densities."Galactic Cosmic Rays (GCRS)"' "$DATA_DIR/cosmic_ray_parameters.json")
+                SCR_FLUX=$(jq -r '.flux_densities."Stellar Cosmic Rays (SCRS)"' "$DATA_DIR/cosmic_ray_parameters.json")
+
+                if [[ "$GCR_FLUX" != "null" && "$GCR_FLUX" != "" ]]; then
+                    log "INFO" "Using GCR flux density from Variations.md: $GCR_FLUX particles/cm²/s"
+                    PROTON_FLUX=$GCR_FLUX
+                elif [[ "$SCR_FLUX" != "null" && "$SCR_FLUX" != "" ]]; then
+                    log "INFO" "Using SCR flux density from Variations.md: $SCR_FLUX particles/cm²/s"
+                    PROTON_FLUX=$SCR_FLUX
+                fi
+            fi
+        fi
+    fi
+}
+
 # Check requirements
 if [ "$SKIP_DEPS_CHECK" = false ]; then
     setup_python_deps
     check_geant4
 fi
 
+# Process variation metrics if enabled
+if [ "$USE_VARIATIONS" = true ]; then
+    process_variations
+fi
+
 log "INFO" "Starting simulation with proton flux: ${PROTON_FLUX}, events: ${NUM_EVENTS}, simulation days: ${SIMULATION_DAYS}"
+log "INFO" "Energy: ${ENERGY} MeV"
 if [ "$BURST_MODE" = true ]; then
     log "INFO" "Using BURST mode with duration: ${BURST_DURATION} microseconds"
 else
@@ -190,21 +239,21 @@ if [ "$RUN_GEANT4" = true ]; then
     # No-field simulation
     log "INFO" "Running no-field simulation..."
     if [ "$BURST_MODE" = true ]; then
-        # Burst mode with no field - removed -B and -D options
-        ./prebioticCosmic -e $ENERGY -b run_simulation.mac | tee -a "$GEANT4_LOG"
+        # Burst mode with no field
+        ./prebioticCosmic -e $ENERGY -n $NUM_EVENTS -b run_simulation.mac | tee -a "$GEANT4_LOG"
     else
         # Continuous mode with no field
-        ./prebioticCosmic -e $ENERGY -b run_simulation.mac | tee -a "$GEANT4_LOG"
+        ./prebioticCosmic -e $ENERGY -n $NUM_EVENTS -b run_simulation.mac | tee -a "$GEANT4_LOG"
     fi
 
     # With-field simulation
     log "INFO" "Running with-field simulation..."
     if [ "$BURST_MODE" = true ]; then
-        # Burst mode with field - removed -B and -D options
-        ./prebioticCosmic -e $ENERGY -m 1 -b run_simulation.mac | tee -a "$GEANT4_LOG"
+        # Burst mode with field
+        ./prebioticCosmic -e $ENERGY -n $NUM_EVENTS -m 1 -b run_simulation.mac | tee -a "$GEANT4_LOG"
     else
         # Continuous mode with field
-        ./prebioticCosmic -e $ENERGY -m 1 -b run_simulation.mac | tee -a "$GEANT4_LOG"
+        ./prebioticCosmic -e $ENERGY -n $NUM_EVENTS -m 1 -b run_simulation.mac | tee -a "$GEANT4_LOG"
     fi
 
     # Copy results
@@ -264,7 +313,7 @@ if [ "$SKIP_ELECTRON_ANALYSIS" = false ]; then
         --output-dir "$ELECTRON_ANALYSIS_DIR" \
         --plot-format "png" | tee -a "$ELECTRON_ANALYSIS_LOG"
 
-    # NEW: Analyze electron time effects for both field configurations
+    # Analyze electron time effects for both field configurations
     log "INFO" "Analyzing electron time effects..."
 
     python3 "$SCRIPTS_DIR/analyze_electron_time_effects.py" \
@@ -280,9 +329,22 @@ else
     log "INFO" "Skipping electron trajectory analysis."
 fi
 
-# Step 6: Generate final analysis and plots
-log "INFO" "Generating final analysis..."
-# (Add final analysis code here)
+# Step 6: Generate final analysis and plots with variation metrics
+log "INFO" "Generating final analysis with variation metrics..."
+
+# If variation metrics are enabled, include them in the analysis
+if [ "$USE_VARIATIONS" = true ] && [ -f "$DATA_DIR/atmospheric_parameters.json" ]; then
+    log "INFO" "Using atmospheric parameters from Variations.md for analysis"
+    python3 "$SCRIPTS_DIR/generate_analysis_report.py" \
+        --use-variations \
+        --variations-file "$DATA_DIR/atmospheric_parameters.json" \
+        --cosmic-ray-file "$DATA_DIR/cosmic_ray_parameters.json" \
+        --output-dir "$ANALYSIS_DIR" | tee -a "$ANALYSIS_LOG"
+else
+    log "INFO" "Using default parameters for analysis"
+    python3 "$SCRIPTS_DIR/generate_analysis_report.py" \
+        --output-dir "$ANALYSIS_DIR" | tee -a "$ANALYSIS_LOG"
+fi
 
 log "INFO" "Simulation completed. Results are in $RESULTS_DIR and $ANALYSIS_DIR"
 log "INFO" "Log files are in $LOGS_DIR"

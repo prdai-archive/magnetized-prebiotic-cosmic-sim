@@ -109,8 +109,9 @@ def compare_results(nofield_file, withfield_file, output_dir):
         nofield_final = nofield_data[species].iloc[-1]
         withfield_final = withfield_data[species].iloc[-1]
 
+        # FIXED: Changed formula to show increases in yields with magnetic field as positive percentages
         percent_diff = (
-            ((nofield_final - withfield_final) / nofield_final * 100)
+            ((withfield_final - nofield_final) / nofield_final * 100)
             if nofield_final > 0
             else 0
         )
@@ -182,7 +183,7 @@ def compare_results(nofield_file, withfield_file, output_dir):
         "Species",
         "No Field (molec/cm³)",
         "With Field (molec/cm³)",
-        "Difference (%)",
+        "Magnetic Field Effect (%)",  # FIXED: Changed column header to be more descriptive
     ]
     summary.to_csv(os.path.join(output_dir, "summary.csv"), index=False)
 
@@ -196,13 +197,13 @@ def compare_results(nofield_file, withfield_file, output_dir):
         f.write("Final Concentrations:\n")
         for _, row in summary.iterrows():
             f.write(
-                f"{row['Species']:<6}: {row['No Field (molec/cm³)']:.2e} (No Field) vs {row['With Field (molec/cm³)']:.2e} (With Field) => {row['Difference (%)']:+.1f}%\n"
+                f"{row['Species']:<6}: {row['No Field (molec/cm³)']:.2e} (No Field) vs {row['With Field (molec/cm³)']:.2e} (With Field) => {row['Magnetic Field Effect (%)']:+.1f}%\n"
             )
 
         # Find biggest difference
-        max_diff_row = summary.loc[summary["Difference (%)"].abs().idxmax()]
+        max_diff_row = summary.loc[summary["Magnetic Field Effect (%)"].abs().idxmax()]
         f.write(
-            f"\nThe largest effect was observed for {max_diff_row['Species']}: {max_diff_row['Difference (%)']:+.1f}% difference\n"
+            f"\nThe largest effect was observed for {max_diff_row['Species']}: {max_diff_row['Magnetic Field Effect (%)']:+.1f}% with magnetic field\n"
         )
 
     print(f"Results analyzed and saved to {output_dir}")

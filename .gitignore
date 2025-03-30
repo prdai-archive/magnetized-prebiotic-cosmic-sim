@@ -177,3 +177,4 @@ archive/
 # Keep logs directory structure but not log files
 logs/*
 !logs/.gitkeep
+results/prebioticCosmic_nofield.root
