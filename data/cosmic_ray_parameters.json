@@ -1,0 +1,16 @@
+{
+  "energy_ranges": {
+    "Galactic Cosmic Rays (GCRS)": {
+      "min_energy": 0.1,
+      "max_energy": 10.0
+    },
+    "Stellar Cosmic Rays (SCRs)": {
+      "min_energy": 0.1,
+      "max_energy": 4.0
+    }
+  },
+  "flux_densities": {
+    "Galactic Cosmic Rays (GCRS)": 10.0,
+    "Stellar Cosmic Rays (SCRS)": 50.0
+  }
+}

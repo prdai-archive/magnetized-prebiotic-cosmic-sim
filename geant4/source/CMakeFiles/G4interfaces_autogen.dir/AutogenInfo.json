@@ -1,0 +1,226 @@
+{
+	"BUILD_DIR" : "/mnt/i/magnetized-prebiotic-cosmic-sim/geant4/source/G4interfaces_autogen",
+	"CMAKE_BINARY_DIR" : "/mnt/i/magnetized-prebiotic-cosmic-sim/geant4",
+	"CMAKE_CURRENT_BINARY_DIR" : "/mnt/i/magnetized-prebiotic-cosmic-sim/geant4/source",
+	"CMAKE_CURRENT_SOURCE_DIR" : "/home/iruka/Geant4/geant4-v11.2.1/source",
+	"CMAKE_EXECUTABLE" : "/usr/bin/cmake",
+	"CMAKE_LIST_FILES" : 
+	[
+		"/home/iruka/Geant4/geant4-v11.2.1/source/CMakeLists.txt",
+		"/home/iruka/Geant4/geant4-v11.2.1/cmake/Modules/geant4_module_check.py"
+	],
+	"CMAKE_SOURCE_DIR" : "/home/iruka/Geant4/geant4-v11.2.1",
+	"DEP_FILE" : "/mnt/i/magnetized-prebiotic-cosmic-sim/geant4/source/G4interfaces_autogen/deps",
+	"DEP_FILE_RULE_NAME" : "G4interfaces_autogen/timestamp",
+	"HEADERS" : 
+	[
+		[
+			"/home/iruka/Geant4/geant4-v11.2.1/source/interfaces/core/include/G4InteractorMessenger.hh",
+			"Mu",
+			"E7ANFUA4MI/moc_G4InteractorMessenger.cpp",
+			null
+		],
+		[
+			"/home/iruka/Geant4/geant4-v11.2.1/source/interfaces/core/include/G4UIArrayString.hh",
+			"Mu",
+			"E7ANFUA4MI/moc_G4UIArrayString.cpp",
+			null
+		],
+		[
+			"/home/iruka/Geant4/geant4-v11.2.1/source/interfaces/core/include/G4UIcsh.hh",
+			"Mu",
+			"E7ANFUA4MI/moc_G4UIcsh.cpp",
+			null
+		],
+		[
+			"/home/iruka/Geant4/geant4-v11.2.1/source/interfaces/core/include/G4UItcsh.hh",
+			"Mu",
+			"E7ANFUA4MI/moc_G4UItcsh.cpp",
+			null
+		],
+		[
+			"/home/iruka/Geant4/geant4-v11.2.1/source/interfaces/core/include/G4UIterminal.hh",
+			"Mu",
+			"E7ANFUA4MI/moc_G4UIterminal.cpp",
+			null
+		],
+		[
+			"/home/iruka/Geant4/geant4-v11.2.1/source/interfaces/core/include/G4VBasicShell.hh",
+			"Mu",
+			"E7ANFUA4MI/moc_G4VBasicShell.cpp",
+			null
+		],
+		[
+			"/home/iruka/Geant4/geant4-v11.2.1/source/interfaces/core/include/G4VInteractiveSession.hh",
+			"Mu",
+			"E7ANFUA4MI/moc_G4VInteractiveSession.cpp",
+			null
+		],
+		[
+			"/home/iruka/Geant4/geant4-v11.2.1/source/interfaces/core/include/G4VInteractorManager.hh",
+			"Mu",
+			"E7ANFUA4MI/moc_G4VInteractorManager.cpp",
+			null
+		],
+		[
+			"/home/iruka/Geant4/geant4-v11.2.1/source/interfaces/core/include/G4VUIshell.hh",
+			"Mu",
+			"E7ANFUA4MI/moc_G4VUIshell.cpp",
+			null
+		],
+		[
+			"/home/iruka/Geant4/geant4-v11.2.1/source/interfaces/implementation/include/G4Qt.hh",
+			"Mu",
+			"QHGINUV6JR/moc_G4Qt.cpp",
+			null
+		],
+		[
+			"/home/iruka/Geant4/geant4-v11.2.1/source/interfaces/implementation/include/G4UIExecutive.hh",
+			"Mu",
+			"QHGINUV6JR/moc_G4UIExecutive.cpp",
+			null
+		],
+		[
+			"/home/iruka/Geant4/geant4-v11.2.1/source/interfaces/implementation/include/G4UIQt.hh",
+			"Mu",
+			"QHGINUV6JR/moc_G4UIQt.cpp",
+			null
+		]
+	],
+	"HEADER_EXTENSIONS" : [ "h", "hh", "h++", "hm", "hpp", "hxx", "in", "txx" ],
+	"INCLUDE_DIR" : "/mnt/i/magnetized-prebiotic-cosmic-sim/geant4/source/G4interfaces_autogen/include",
+	"MOC_COMPILATION_FILE" : "/mnt/i/magnetized-prebiotic-cosmic-sim/geant4/source/G4interfaces_autogen/mocs_compilation.cpp",
+	"MOC_DEFINITIONS" : 
+	[
+		"G4LIB_BUILD_DLL",
+		"G4UI_BUILD_QT_SESSION",
+		"G4UI_USE_QT",
+		"G4interfaces_EXPORTS",
+		"PTL_BUILD_DLL",
+		"QT_CORE_LIB",
+		"QT_GUI_LIB",
+		"QT_NO_DEBUG",
+		"QT_WIDGETS_LIB"
+	],
+	"MOC_DEPEND_FILTERS" : 
+	[
+		[
+			"Q_PLUGIN_METADATA",
+			"[\n][ \t]*Q_PLUGIN_METADATA[ \t]*\\([^\\)]*FILE[ \t]*\"([^\"]+)\""
+		]
+	],
+	"MOC_INCLUDES" : 
+	[
+		"/home/iruka/Geant4/geant4-v11.2.1/source/interfaces/core/include",
+		"/home/iruka/Geant4/geant4-v11.2.1/source/interfaces/implementation/include",
+		"/home/iruka/Geant4/geant4-v11.2.1/source/global/HEPGeometry/include",
+		"/home/iruka/Geant4/geant4-v11.2.1/source/global/HEPNumerics/include",
+		"/home/iruka/Geant4/geant4-v11.2.1/source/global/HEPRandom/include",
+		"/home/iruka/Geant4/geant4-v11.2.1/source/global/management/include",
+		"/mnt/i/magnetized-prebiotic-cosmic-sim/geant4/source/global/include",
+		"/home/iruka/Geant4/geant4-v11.2.1/source/externals/clhep/include",
+		"/home/iruka/Geant4/geant4-v11.2.1/source/externals/ptl/include",
+		"/mnt/i/magnetized-prebiotic-cosmic-sim/geant4/source/externals/ptl/src",
+		"/home/iruka/Geant4/geant4-v11.2.1/source/graphics_reps/include",
+		"/home/iruka/Geant4/geant4-v11.2.1/source/intercoms/include",
+		"/usr/include/x86_64-linux-gnu/qt5",
+		"/usr/include/x86_64-linux-gnu/qt5/QtCore",
+		"/usr/lib/x86_64-linux-gnu/qt5/mkspecs/linux-g++",
+		"/usr/include/x86_64-linux-gnu/qt5/QtGui",
+		"/usr/include/x86_64-linux-gnu/qt5/QtWidgets",
+		"/usr/include/c++/13",
+		"/usr/include/x86_64-linux-gnu/c++/13",
+		"/usr/include/c++/13/backward",
+		"/usr/lib/gcc/x86_64-linux-gnu/13/include",
+		"/usr/local/include",
+		"/usr/include/x86_64-linux-gnu",
+		"/usr/include"
+	],
+	"MOC_MACRO_NAMES" : [ "Q_OBJECT", "Q_GADGET", "Q_NAMESPACE", "Q_NAMESPACE_EXPORT" ],
+	"MOC_OPTIONS" : [],
+	"MOC_PATH_PREFIX" : false,
+	"MOC_PREDEFS_CMD" : 
+	[
+		"/usr/bin/c++",
+		"-std=c++17",
+		"-dM",
+		"-E",
+		"-c",
+		"/usr/share/cmake-3.28/Modules/CMakeCXXCompilerABI.cpp"
+	],
+	"MOC_PREDEFS_FILE" : "/mnt/i/magnetized-prebiotic-cosmic-sim/geant4/source/G4interfaces_autogen/moc_predefs.h",
+	"MOC_RELAXED_MODE" : false,
+	"MOC_SKIP" : [],
+	"MULTI_CONFIG" : false,
+	"PARALLEL" : 3,
+	"PARSE_CACHE_FILE" : "/mnt/i/magnetized-prebiotic-cosmic-sim/geant4/source/CMakeFiles/G4interfaces_autogen.dir/ParseCache.txt",
+	"QT_MOC_EXECUTABLE" : "/usr/lib/qt5/bin/moc",
+	"QT_UIC_EXECUTABLE" : "",
+	"QT_VERSION_MAJOR" : 5,
+	"QT_VERSION_MINOR" : 15,
+	"SETTINGS_FILE" : "/mnt/i/magnetized-prebiotic-cosmic-sim/geant4/source/CMakeFiles/G4interfaces_autogen.dir/AutogenUsed.txt",
+	"SOURCES" : 
+	[
+		[
+			"/home/iruka/Geant4/geant4-v11.2.1/source/interfaces/core/src/G4InteractorMessenger.cc",
+			"Mu",
+			null
+		],
+		[
+			"/home/iruka/Geant4/geant4-v11.2.1/source/interfaces/core/src/G4UIArrayString.cc",
+			"Mu",
+			null
+		],
+		[
+			"/home/iruka/Geant4/geant4-v11.2.1/source/interfaces/core/src/G4UIcsh.cc",
+			"Mu",
+			null
+		],
+		[
+			"/home/iruka/Geant4/geant4-v11.2.1/source/interfaces/core/src/G4UItcsh.cc",
+			"Mu",
+			null
+		],
+		[
+			"/home/iruka/Geant4/geant4-v11.2.1/source/interfaces/core/src/G4UIterminal.cc",
+			"Mu",
+			null
+		],
+		[
+			"/home/iruka/Geant4/geant4-v11.2.1/source/interfaces/core/src/G4VBasicShell.cc",
+			"Mu",
+			null
+		],
+		[
+			"/home/iruka/Geant4/geant4-v11.2.1/source/interfaces/core/src/G4VInteractiveSession.cc",
+			"Mu",
+			null
+		],
+		[
+			"/home/iruka/Geant4/geant4-v11.2.1/source/interfaces/core/src/G4VInteractorManager.cc",
+			"Mu",
+			null
+		],
+		[
+			"/home/iruka/Geant4/geant4-v11.2.1/source/interfaces/core/src/G4VUIshell.cc",
+			"Mu",
+			null
+		],
+		[
+			"/home/iruka/Geant4/geant4-v11.2.1/source/interfaces/implementation/src/G4Qt.cc",
+			"Mu",
+			null
+		],
+		[
+			"/home/iruka/Geant4/geant4-v11.2.1/source/interfaces/implementation/src/G4UIExecutive.cc",
+			"Mu",
+			null
+		],
+		[
+			"/home/iruka/Geant4/geant4-v11.2.1/source/interfaces/implementation/src/G4UIQt.cc",
+			"Mu",
+			null
+		]
+	],
+	"VERBOSITY" : 0
+}

@@ -1,0 +1,7 @@
+/mnt/i/magnetized-prebiotic-cosmic-sim/geant4/build/CMakeFiles/prebioticCosmic.dir
+/mnt/i/magnetized-prebiotic-cosmic-sim/geant4/build/CMakeFiles/edit_cache.dir
+/mnt/i/magnetized-prebiotic-cosmic-sim/geant4/build/CMakeFiles/rebuild_cache.dir
+/mnt/i/magnetized-prebiotic-cosmic-sim/geant4/build/CMakeFiles/list_install_components.dir
+/mnt/i/magnetized-prebiotic-cosmic-sim/geant4/build/CMakeFiles/install.dir
+/mnt/i/magnetized-prebiotic-cosmic-sim/geant4/build/CMakeFiles/install/local.dir
+/mnt/i/magnetized-prebiotic-cosmic-sim/geant4/build/CMakeFiles/install/strip.dir

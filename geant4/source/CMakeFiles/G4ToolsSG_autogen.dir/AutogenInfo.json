@@ -1,0 +1,294 @@
+{
+	"BUILD_DIR" : "/mnt/i/magnetized-prebiotic-cosmic-sim/geant4/source/G4ToolsSG_autogen",
+	"CMAKE_BINARY_DIR" : "/mnt/i/magnetized-prebiotic-cosmic-sim/geant4",
+	"CMAKE_CURRENT_BINARY_DIR" : "/mnt/i/magnetized-prebiotic-cosmic-sim/geant4/source",
+	"CMAKE_CURRENT_SOURCE_DIR" : "/home/iruka/Geant4/geant4-v11.2.1/source",
+	"CMAKE_EXECUTABLE" : "/usr/bin/cmake",
+	"CMAKE_LIST_FILES" : 
+	[
+		"/home/iruka/Geant4/geant4-v11.2.1/source/CMakeLists.txt",
+		"/home/iruka/Geant4/geant4-v11.2.1/cmake/Modules/geant4_module_check.py"
+	],
+	"CMAKE_SOURCE_DIR" : "/home/iruka/Geant4/geant4-v11.2.1",
+	"DEP_FILE" : "/mnt/i/magnetized-prebiotic-cosmic-sim/geant4/source/G4ToolsSG_autogen/deps",
+	"DEP_FILE_RULE_NAME" : "G4ToolsSG_autogen/timestamp",
+	"HEADERS" : 
+	[
+		[
+			"/home/iruka/Geant4/geant4-v11.2.1/source/visualization/ToolsSG/include/G4ToolsSGOffscreen.hh",
+			"Mu",
+			"KCAFHJCYLD/moc_G4ToolsSGOffscreen.cpp",
+			null
+		],
+		[
+			"/home/iruka/Geant4/geant4-v11.2.1/source/visualization/ToolsSG/include/G4ToolsSGQtGLES.hh",
+			"Mu",
+			"KCAFHJCYLD/moc_G4ToolsSGQtGLES.cpp",
+			null
+		],
+		[
+			"/home/iruka/Geant4/geant4-v11.2.1/source/visualization/ToolsSG/include/G4ToolsSGQtZB.hh",
+			"Mu",
+			"KCAFHJCYLD/moc_G4ToolsSGQtZB.cpp",
+			null
+		],
+		[
+			"/home/iruka/Geant4/geant4-v11.2.1/source/visualization/ToolsSG/include/G4ToolsSGX11GLES.hh",
+			"Mu",
+			"KCAFHJCYLD/moc_G4ToolsSGX11GLES.cpp",
+			null
+		],
+		[
+			"/home/iruka/Geant4/geant4-v11.2.1/source/visualization/ToolsSG/include/private/G4ToolsSGNode.hh",
+			"Mu",
+			"FIAU6INGVS/moc_G4ToolsSGNode.cpp",
+			null
+		],
+		[
+			"/home/iruka/Geant4/geant4-v11.2.1/source/visualization/ToolsSG/include/private/G4ToolsSGOffscreenViewer.hh",
+			"Mu",
+			"FIAU6INGVS/moc_G4ToolsSGOffscreenViewer.cpp",
+			null
+		],
+		[
+			"/home/iruka/Geant4/geant4-v11.2.1/source/visualization/ToolsSG/include/private/G4ToolsSGQtGLESViewer.hh",
+			"Mu",
+			"FIAU6INGVS/moc_G4ToolsSGQtGLESViewer.cpp",
+			null
+		],
+		[
+			"/home/iruka/Geant4/geant4-v11.2.1/source/visualization/ToolsSG/include/private/G4ToolsSGQtZBViewer.hh",
+			"Mu",
+			"FIAU6INGVS/moc_G4ToolsSGQtZBViewer.cpp",
+			null
+		],
+		[
+			"/home/iruka/Geant4/geant4-v11.2.1/source/visualization/ToolsSG/include/private/G4ToolsSGSceneHandler.hh",
+			"Mu",
+			"FIAU6INGVS/moc_G4ToolsSGSceneHandler.cpp",
+			null
+		],
+		[
+			"/home/iruka/Geant4/geant4-v11.2.1/source/visualization/ToolsSG/include/private/G4ToolsSGViewer.hh",
+			"Mu",
+			"FIAU6INGVS/moc_G4ToolsSGViewer.cpp",
+			null
+		]
+	],
+	"HEADER_EXTENSIONS" : [ "h", "hh", "h++", "hm", "hpp", "hxx", "in", "txx" ],
+	"INCLUDE_DIR" : "/mnt/i/magnetized-prebiotic-cosmic-sim/geant4/source/G4ToolsSG_autogen/include",
+	"MOC_COMPILATION_FILE" : "/mnt/i/magnetized-prebiotic-cosmic-sim/geant4/source/G4ToolsSG_autogen/mocs_compilation.cpp",
+	"MOC_DEFINITIONS" : 
+	[
+		"G4LIB_BUILD_DLL",
+		"G4ToolsSG_EXPORTS",
+		"G4UI_USE_QT",
+		"G4VIS_USE_TOOLSSG_QT_GLES",
+		"G4VIS_USE_TOOLSSG_QT_ZB",
+		"G4VIS_USE_TOOLSSG_X11_GLES",
+		"PTL_BUILD_DLL",
+		"QT_CORE_LIB",
+		"QT_GUI_LIB",
+		"QT_NO_DEBUG",
+		"QT_OPENGL_LIB",
+		"QT_WIDGETS_LIB"
+	],
+	"MOC_DEPEND_FILTERS" : 
+	[
+		[
+			"Q_PLUGIN_METADATA",
+			"[\n][ \t]*Q_PLUGIN_METADATA[ \t]*\\([^\\)]*FILE[ \t]*\"([^\"]+)\""
+		]
+	],
+	"MOC_INCLUDES" : 
+	[
+		"/home/iruka/Geant4/geant4-v11.2.1/source/visualization/ToolsSG/include/private",
+		"/home/iruka/Geant4/geant4-v11.2.1/source/visualization/ToolsSG/include",
+		"/home/iruka/Geant4/geant4-v11.2.1/source/geometry/biasing/include",
+		"/home/iruka/Geant4/geant4-v11.2.1/source/geometry/divisions/include",
+		"/home/iruka/Geant4/geant4-v11.2.1/source/geometry/magneticfield/include",
+		"/home/iruka/Geant4/geant4-v11.2.1/source/geometry/management/include",
+		"/home/iruka/Geant4/geant4-v11.2.1/source/geometry/navigation/include",
+		"/home/iruka/Geant4/geant4-v11.2.1/source/geometry/solids/Boolean/include",
+		"/home/iruka/Geant4/geant4-v11.2.1/source/geometry/solids/CSG/include",
+		"/home/iruka/Geant4/geant4-v11.2.1/source/geometry/solids/specific/include",
+		"/home/iruka/Geant4/geant4-v11.2.1/source/geometry/volumes/include",
+		"/home/iruka/Geant4/geant4-v11.2.1/source/intercoms/include",
+		"/home/iruka/Geant4/geant4-v11.2.1/source/particles/management/include",
+		"/home/iruka/Geant4/geant4-v11.2.1/source/track/include",
+		"/mnt/i/magnetized-prebiotic-cosmic-sim/geant4/source/geometry/include",
+		"/home/iruka/Geant4/geant4-v11.2.1/source/global/HEPGeometry/include",
+		"/home/iruka/Geant4/geant4-v11.2.1/source/global/HEPNumerics/include",
+		"/home/iruka/Geant4/geant4-v11.2.1/source/global/HEPRandom/include",
+		"/home/iruka/Geant4/geant4-v11.2.1/source/global/management/include",
+		"/mnt/i/magnetized-prebiotic-cosmic-sim/geant4/source/global/include",
+		"/home/iruka/Geant4/geant4-v11.2.1/source/externals/clhep/include",
+		"/home/iruka/Geant4/geant4-v11.2.1/source/externals/ptl/include",
+		"/mnt/i/magnetized-prebiotic-cosmic-sim/geant4/source/externals/ptl/src",
+		"/home/iruka/Geant4/geant4-v11.2.1/source/graphics_reps/include",
+		"/home/iruka/Geant4/geant4-v11.2.1/source/interfaces/core/include",
+		"/home/iruka/Geant4/geant4-v11.2.1/source/interfaces/implementation/include",
+		"/home/iruka/Geant4/geant4-v11.2.1/source/visualization/modeling/include",
+		"/home/iruka/Geant4/geant4-v11.2.1/source/digits_hits/detector/include",
+		"/home/iruka/Geant4/geant4-v11.2.1/source/digits_hits/digits/include",
+		"/home/iruka/Geant4/geant4-v11.2.1/source/digits_hits/hits/include",
+		"/home/iruka/Geant4/geant4-v11.2.1/source/digits_hits/scorer/include",
+		"/home/iruka/Geant4/geant4-v11.2.1/source/digits_hits/utils/include",
+		"/home/iruka/Geant4/geant4-v11.2.1/source/particles/adjoint/include",
+		"/home/iruka/Geant4/geant4-v11.2.1/source/particles/bosons/include",
+		"/home/iruka/Geant4/geant4-v11.2.1/source/particles/hadrons/barions/include",
+		"/home/iruka/Geant4/geant4-v11.2.1/source/particles/hadrons/ions/include",
+		"/home/iruka/Geant4/geant4-v11.2.1/source/particles/hadrons/mesons/include",
+		"/home/iruka/Geant4/geant4-v11.2.1/source/particles/leptons/include",
+		"/home/iruka/Geant4/geant4-v11.2.1/source/particles/shortlived/include",
+		"/home/iruka/Geant4/geant4-v11.2.1/source/particles/utils/include",
+		"/home/iruka/Geant4/geant4-v11.2.1/source/materials/include",
+		"/home/iruka/Geant4/geant4-v11.2.1/source/tracking/include",
+		"/home/iruka/Geant4/geant4-v11.2.1/source/processes/biasing/generic/include",
+		"/home/iruka/Geant4/geant4-v11.2.1/source/processes/biasing/importance/include",
+		"/home/iruka/Geant4/geant4-v11.2.1/source/processes/biasing/management/include",
+		"/home/iruka/Geant4/geant4-v11.2.1/source/processes/cuts/include",
+		"/home/iruka/Geant4/geant4-v11.2.1/source/processes/decay/include",
+		"/home/iruka/Geant4/geant4-v11.2.1/source/processes/electromagnetic/adjoint/include",
+		"/home/iruka/Geant4/geant4-v11.2.1/source/processes/electromagnetic/dna/management/include",
+		"/home/iruka/Geant4/geant4-v11.2.1/source/processes/electromagnetic/dna/models/include",
+		"/home/iruka/Geant4/geant4-v11.2.1/source/processes/electromagnetic/dna/molecules/management/include",
+		"/home/iruka/Geant4/geant4-v11.2.1/source/processes/electromagnetic/dna/molecules/types/include",
+		"/home/iruka/Geant4/geant4-v11.2.1/source/processes/electromagnetic/dna/processes/include",
+		"/home/iruka/Geant4/geant4-v11.2.1/source/processes/electromagnetic/dna/utils/include",
+		"/home/iruka/Geant4/geant4-v11.2.1/source/processes/electromagnetic/highenergy/include",
+		"/home/iruka/Geant4/geant4-v11.2.1/source/processes/electromagnetic/lowenergy/include",
+		"/home/iruka/Geant4/geant4-v11.2.1/source/processes/electromagnetic/muons/include",
+		"/home/iruka/Geant4/geant4-v11.2.1/source/processes/electromagnetic/pii/include",
+		"/home/iruka/Geant4/geant4-v11.2.1/source/processes/electromagnetic/polarisation/include",
+		"/home/iruka/Geant4/geant4-v11.2.1/source/processes/electromagnetic/standard/include",
+		"/home/iruka/Geant4/geant4-v11.2.1/source/processes/electromagnetic/utils/include",
+		"/home/iruka/Geant4/geant4-v11.2.1/source/processes/electromagnetic/xrays/include",
+		"/home/iruka/Geant4/geant4-v11.2.1/source/processes/hadronic/cross_sections/include",
+		"/home/iruka/Geant4/geant4-v11.2.1/source/processes/hadronic/management/include",
+		"/home/iruka/Geant4/geant4-v11.2.1/source/processes/hadronic/models/abla/include",
+		"/home/iruka/Geant4/geant4-v11.2.1/source/processes/hadronic/models/abrasion/include",
+		"/home/iruka/Geant4/geant4-v11.2.1/source/processes/hadronic/models/binary_cascade/include",
+		"/home/iruka/Geant4/geant4-v11.2.1/source/processes/hadronic/models/cascade/cascade/include",
+		"/home/iruka/Geant4/geant4-v11.2.1/source/processes/hadronic/models/coherent_elastic/include",
+		"/home/iruka/Geant4/geant4-v11.2.1/source/processes/hadronic/models/de_excitation/ablation/include",
+		"/home/iruka/Geant4/geant4-v11.2.1/source/processes/hadronic/models/de_excitation/evaporation/include",
+		"/home/iruka/Geant4/geant4-v11.2.1/source/processes/hadronic/models/de_excitation/fermi_breakup/include",
+		"/home/iruka/Geant4/geant4-v11.2.1/source/processes/hadronic/models/de_excitation/fission/include",
+		"/home/iruka/Geant4/geant4-v11.2.1/source/processes/hadronic/models/de_excitation/gem_evaporation/include",
+		"/home/iruka/Geant4/geant4-v11.2.1/source/processes/hadronic/models/de_excitation/handler/include",
+		"/home/iruka/Geant4/geant4-v11.2.1/source/processes/hadronic/models/de_excitation/management/include",
+		"/home/iruka/Geant4/geant4-v11.2.1/source/processes/hadronic/models/de_excitation/multifragmentation/include",
+		"/home/iruka/Geant4/geant4-v11.2.1/source/processes/hadronic/models/de_excitation/photon_evaporation/include",
+		"/home/iruka/Geant4/geant4-v11.2.1/source/processes/hadronic/models/de_excitation/util/include",
+		"/home/iruka/Geant4/geant4-v11.2.1/source/processes/hadronic/models/em_dissociation/include",
+		"/home/iruka/Geant4/geant4-v11.2.1/source/processes/hadronic/models/fission/include",
+		"/home/iruka/Geant4/geant4-v11.2.1/source/processes/hadronic/models/gamma_nuclear/include",
+		"/home/iruka/Geant4/geant4-v11.2.1/source/processes/hadronic/models/im_r_matrix/include",
+		"/home/iruka/Geant4/geant4-v11.2.1/source/processes/hadronic/models/inclxx/incl_physics/include",
+		"/home/iruka/Geant4/geant4-v11.2.1/source/processes/hadronic/models/inclxx/interface/include",
+		"/home/iruka/Geant4/geant4-v11.2.1/source/processes/hadronic/models/inclxx/utils/include",
+		"/home/iruka/Geant4/geant4-v11.2.1/source/processes/hadronic/models/lend/include",
+		"/home/iruka/Geant4/geant4-v11.2.1/source/processes/hadronic/models/lepto_nuclear/include",
+		"/home/iruka/Geant4/geant4-v11.2.1/source/processes/hadronic/models/particle_hp/include",
+		"/home/iruka/Geant4/geant4-v11.2.1/source/processes/hadronic/models/parton_string/diffraction/include",
+		"/home/iruka/Geant4/geant4-v11.2.1/source/processes/hadronic/models/parton_string/hadronization/include",
+		"/home/iruka/Geant4/geant4-v11.2.1/source/processes/hadronic/models/parton_string/management/include",
+		"/home/iruka/Geant4/geant4-v11.2.1/source/processes/hadronic/models/parton_string/qgsm/include",
+		"/home/iruka/Geant4/geant4-v11.2.1/source/processes/hadronic/models/pre_equilibrium/exciton_model/include",
+		"/home/iruka/Geant4/geant4-v11.2.1/source/processes/hadronic/models/qmd/include",
+		"/home/iruka/Geant4/geant4-v11.2.1/source/processes/hadronic/models/quasi_elastic/include",
+		"/home/iruka/Geant4/geant4-v11.2.1/source/processes/hadronic/models/radioactive_decay/include",
+		"/home/iruka/Geant4/geant4-v11.2.1/source/processes/hadronic/models/theo_high_energy/include",
+		"/home/iruka/Geant4/geant4-v11.2.1/source/processes/hadronic/processes/include",
+		"/home/iruka/Geant4/geant4-v11.2.1/source/processes/hadronic/stopping/include",
+		"/home/iruka/Geant4/geant4-v11.2.1/source/processes/hadronic/util/include",
+		"/home/iruka/Geant4/geant4-v11.2.1/source/processes/management/include",
+		"/home/iruka/Geant4/geant4-v11.2.1/source/processes/optical/include",
+		"/home/iruka/Geant4/geant4-v11.2.1/source/processes/parameterisation/include",
+		"/home/iruka/Geant4/geant4-v11.2.1/source/processes/scoring/include",
+		"/home/iruka/Geant4/geant4-v11.2.1/source/processes/solidstate/channeling/include",
+		"/home/iruka/Geant4/geant4-v11.2.1/source/processes/solidstate/phonon/include",
+		"/home/iruka/Geant4/geant4-v11.2.1/source/processes/transportation/include",
+		"/home/iruka/Geant4/geant4-v11.2.1/source/externals/g4tools/include",
+		"/home/iruka/Geant4/geant4-v11.2.1/source/visualization/management/include",
+		"/usr/include/x86_64-linux-gnu/qt5",
+		"/usr/include/x86_64-linux-gnu/qt5/QtCore",
+		"/usr/lib/x86_64-linux-gnu/qt5/mkspecs/linux-g++",
+		"/usr/include/x86_64-linux-gnu/qt5/QtGui",
+		"/usr/include/x86_64-linux-gnu/qt5/QtWidgets",
+		"/usr/include/x86_64-linux-gnu/qt5/QtOpenGL",
+		"/usr/include",
+		"/usr/include/c++/13",
+		"/usr/include/x86_64-linux-gnu/c++/13",
+		"/usr/include/c++/13/backward",
+		"/usr/lib/gcc/x86_64-linux-gnu/13/include",
+		"/usr/local/include",
+		"/usr/include/x86_64-linux-gnu"
+	],
+	"MOC_MACRO_NAMES" : [ "Q_OBJECT", "Q_GADGET", "Q_NAMESPACE", "Q_NAMESPACE_EXPORT" ],
+	"MOC_OPTIONS" : [],
+	"MOC_PATH_PREFIX" : false,
+	"MOC_PREDEFS_CMD" : 
+	[
+		"/usr/bin/c++",
+		"-std=c++17",
+		"-dM",
+		"-E",
+		"-c",
+		"/usr/share/cmake-3.28/Modules/CMakeCXXCompilerABI.cpp"
+	],
+	"MOC_PREDEFS_FILE" : "/mnt/i/magnetized-prebiotic-cosmic-sim/geant4/source/G4ToolsSG_autogen/moc_predefs.h",
+	"MOC_RELAXED_MODE" : false,
+	"MOC_SKIP" : 
+	[
+		"/mnt/i/magnetized-prebiotic-cosmic-sim/geant4/source/G4interfaces_autogen/mocs_compilation.cpp"
+	],
+	"MULTI_CONFIG" : false,
+	"PARALLEL" : 3,
+	"PARSE_CACHE_FILE" : "/mnt/i/magnetized-prebiotic-cosmic-sim/geant4/source/CMakeFiles/G4ToolsSG_autogen.dir/ParseCache.txt",
+	"QT_MOC_EXECUTABLE" : "/usr/lib/qt5/bin/moc",
+	"QT_UIC_EXECUTABLE" : "",
+	"QT_VERSION_MAJOR" : 5,
+	"QT_VERSION_MINOR" : 15,
+	"SETTINGS_FILE" : "/mnt/i/magnetized-prebiotic-cosmic-sim/geant4/source/CMakeFiles/G4ToolsSG_autogen.dir/AutogenUsed.txt",
+	"SOURCES" : 
+	[
+		[
+			"/home/iruka/Geant4/geant4-v11.2.1/source/visualization/ToolsSG/src/G4ToolsSGOffscreen.cc",
+			"Mu",
+			null
+		],
+		[
+			"/home/iruka/Geant4/geant4-v11.2.1/source/visualization/ToolsSG/src/G4ToolsSGQtGLES.cc",
+			"Mu",
+			null
+		],
+		[
+			"/home/iruka/Geant4/geant4-v11.2.1/source/visualization/ToolsSG/src/G4ToolsSGQtGLESViewer.cc",
+			"Mu",
+			null
+		],
+		[
+			"/home/iruka/Geant4/geant4-v11.2.1/source/visualization/ToolsSG/src/G4ToolsSGQtZB.cc",
+			"Mu",
+			null
+		],
+		[
+			"/home/iruka/Geant4/geant4-v11.2.1/source/visualization/ToolsSG/src/G4ToolsSGQtZBViewer.cc",
+			"Mu",
+			null
+		],
+		[
+			"/home/iruka/Geant4/geant4-v11.2.1/source/visualization/ToolsSG/src/G4ToolsSGSceneHandler.cc",
+			"Mu",
+			null
+		],
+		[
+			"/home/iruka/Geant4/geant4-v11.2.1/source/visualization/ToolsSG/src/G4ToolsSGX11GLES.cc",
+			"Mu",
+			null
+		]
+	],
+	"VERBOSITY" : 0
+}

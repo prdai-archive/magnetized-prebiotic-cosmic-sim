@@ -1,0 +1,34 @@
+# Directory labels
+ PTL
+# Source files and their labels
+/home/iruka/Geant4/geant4-v11.2.1/source/externals/ptl/include/PTL/AutoLock.hh
+/home/iruka/Geant4/geant4-v11.2.1/source/externals/ptl/include/PTL/Backtrace.hh
+/home/iruka/Geant4/geant4-v11.2.1/source/externals/ptl/include/PTL/Globals.hh
+/home/iruka/Geant4/geant4-v11.2.1/source/externals/ptl/include/PTL/JoinFunction.hh
+/home/iruka/Geant4/geant4-v11.2.1/source/externals/ptl/include/PTL/PTL.hh
+/home/iruka/Geant4/geant4-v11.2.1/source/externals/ptl/include/PTL/Singleton.hh
+/home/iruka/Geant4/geant4-v11.2.1/source/externals/ptl/include/PTL/TBBTaskGroup.hh
+/home/iruka/Geant4/geant4-v11.2.1/source/externals/ptl/include/PTL/Task.hh
+/home/iruka/Geant4/geant4-v11.2.1/source/externals/ptl/include/PTL/TaskGroup.hh
+/home/iruka/Geant4/geant4-v11.2.1/source/externals/ptl/include/PTL/TaskManager.hh
+/home/iruka/Geant4/geant4-v11.2.1/source/externals/ptl/include/PTL/TaskRunManager.hh
+/home/iruka/Geant4/geant4-v11.2.1/source/externals/ptl/include/PTL/TaskSubQueue.hh
+/home/iruka/Geant4/geant4-v11.2.1/source/externals/ptl/include/PTL/ThreadData.hh
+/home/iruka/Geant4/geant4-v11.2.1/source/externals/ptl/include/PTL/ThreadPool.hh
+/home/iruka/Geant4/geant4-v11.2.1/source/externals/ptl/include/PTL/Threading.hh
+/home/iruka/Geant4/geant4-v11.2.1/source/externals/ptl/include/PTL/Timer.hh
+/home/iruka/Geant4/geant4-v11.2.1/source/externals/ptl/include/PTL/Types.hh
+/home/iruka/Geant4/geant4-v11.2.1/source/externals/ptl/include/PTL/UserTaskQueue.hh
+/home/iruka/Geant4/geant4-v11.2.1/source/externals/ptl/include/PTL/Utility.hh
+/home/iruka/Geant4/geant4-v11.2.1/source/externals/ptl/include/PTL/VTask.hh
+/home/iruka/Geant4/geant4-v11.2.1/source/externals/ptl/include/PTL/VUserTaskQueue.hh
+/mnt/i/magnetized-prebiotic-cosmic-sim/geant4/source/externals/ptl/src/PTL/Config.hh
+/mnt/i/magnetized-prebiotic-cosmic-sim/geant4/source/externals/ptl/src/PTL/Version.hh
+/home/iruka/Geant4/geant4-v11.2.1/source/externals/ptl/src/TaskGroup.cc
+/home/iruka/Geant4/geant4-v11.2.1/source/externals/ptl/src/TaskRunManager.cc
+/home/iruka/Geant4/geant4-v11.2.1/source/externals/ptl/src/ThreadData.cc
+/home/iruka/Geant4/geant4-v11.2.1/source/externals/ptl/src/ThreadPool.cc
+/home/iruka/Geant4/geant4-v11.2.1/source/externals/ptl/src/Threading.cc
+/home/iruka/Geant4/geant4-v11.2.1/source/externals/ptl/src/Timer.cc
+/home/iruka/Geant4/geant4-v11.2.1/source/externals/ptl/src/UserTaskQueue.cc
+/home/iruka/Geant4/geant4-v11.2.1/source/externals/ptl/src/VUserTaskQueue.cc

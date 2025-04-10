@@ -1,0 +1,106 @@
+{
+	"sources" : 
+	[
+		{
+			"file" : "/home/iruka/Geant4/geant4-v11.2.1/source/externals/ptl/include/PTL/AutoLock.hh"
+		},
+		{
+			"file" : "/home/iruka/Geant4/geant4-v11.2.1/source/externals/ptl/include/PTL/Backtrace.hh"
+		},
+		{
+			"file" : "/home/iruka/Geant4/geant4-v11.2.1/source/externals/ptl/include/PTL/Globals.hh"
+		},
+		{
+			"file" : "/home/iruka/Geant4/geant4-v11.2.1/source/externals/ptl/include/PTL/JoinFunction.hh"
+		},
+		{
+			"file" : "/home/iruka/Geant4/geant4-v11.2.1/source/externals/ptl/include/PTL/PTL.hh"
+		},
+		{
+			"file" : "/home/iruka/Geant4/geant4-v11.2.1/source/externals/ptl/include/PTL/Singleton.hh"
+		},
+		{
+			"file" : "/home/iruka/Geant4/geant4-v11.2.1/source/externals/ptl/include/PTL/TBBTaskGroup.hh"
+		},
+		{
+			"file" : "/home/iruka/Geant4/geant4-v11.2.1/source/externals/ptl/include/PTL/Task.hh"
+		},
+		{
+			"file" : "/home/iruka/Geant4/geant4-v11.2.1/source/externals/ptl/include/PTL/TaskGroup.hh"
+		},
+		{
+			"file" : "/home/iruka/Geant4/geant4-v11.2.1/source/externals/ptl/include/PTL/TaskManager.hh"
+		},
+		{
+			"file" : "/home/iruka/Geant4/geant4-v11.2.1/source/externals/ptl/include/PTL/TaskRunManager.hh"
+		},
+		{
+			"file" : "/home/iruka/Geant4/geant4-v11.2.1/source/externals/ptl/include/PTL/TaskSubQueue.hh"
+		},
+		{
+			"file" : "/home/iruka/Geant4/geant4-v11.2.1/source/externals/ptl/include/PTL/ThreadData.hh"
+		},
+		{
+			"file" : "/home/iruka/Geant4/geant4-v11.2.1/source/externals/ptl/include/PTL/ThreadPool.hh"
+		},
+		{
+			"file" : "/home/iruka/Geant4/geant4-v11.2.1/source/externals/ptl/include/PTL/Threading.hh"
+		},
+		{
+			"file" : "/home/iruka/Geant4/geant4-v11.2.1/source/externals/ptl/include/PTL/Timer.hh"
+		},
+		{
+			"file" : "/home/iruka/Geant4/geant4-v11.2.1/source/externals/ptl/include/PTL/Types.hh"
+		},
+		{
+			"file" : "/home/iruka/Geant4/geant4-v11.2.1/source/externals/ptl/include/PTL/UserTaskQueue.hh"
+		},
+		{
+			"file" : "/home/iruka/Geant4/geant4-v11.2.1/source/externals/ptl/include/PTL/Utility.hh"
+		},
+		{
+			"file" : "/home/iruka/Geant4/geant4-v11.2.1/source/externals/ptl/include/PTL/VTask.hh"
+		},
+		{
+			"file" : "/home/iruka/Geant4/geant4-v11.2.1/source/externals/ptl/include/PTL/VUserTaskQueue.hh"
+		},
+		{
+			"file" : "/mnt/i/magnetized-prebiotic-cosmic-sim/geant4/source/externals/ptl/src/PTL/Config.hh"
+		},
+		{
+			"file" : "/mnt/i/magnetized-prebiotic-cosmic-sim/geant4/source/externals/ptl/src/PTL/Version.hh"
+		},
+		{
+			"file" : "/home/iruka/Geant4/geant4-v11.2.1/source/externals/ptl/src/TaskGroup.cc"
+		},
+		{
+			"file" : "/home/iruka/Geant4/geant4-v11.2.1/source/externals/ptl/src/TaskRunManager.cc"
+		},
+		{
+			"file" : "/home/iruka/Geant4/geant4-v11.2.1/source/externals/ptl/src/ThreadData.cc"
+		},
+		{
+			"file" : "/home/iruka/Geant4/geant4-v11.2.1/source/externals/ptl/src/ThreadPool.cc"
+		},
+		{
+			"file" : "/home/iruka/Geant4/geant4-v11.2.1/source/externals/ptl/src/Threading.cc"
+		},
+		{
+			"file" : "/home/iruka/Geant4/geant4-v11.2.1/source/externals/ptl/src/Timer.cc"
+		},
+		{
+			"file" : "/home/iruka/Geant4/geant4-v11.2.1/source/externals/ptl/src/UserTaskQueue.cc"
+		},
+		{
+			"file" : "/home/iruka/Geant4/geant4-v11.2.1/source/externals/ptl/src/VUserTaskQueue.cc"
+		}
+	],
+	"target" : 
+	{
+		"labels" : 
+		[
+			"PTL"
+		],
+		"name" : "ptl-shared"
+	}
+}

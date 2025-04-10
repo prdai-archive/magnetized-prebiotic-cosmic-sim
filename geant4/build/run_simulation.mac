@@ -1,0 +1,17 @@
+# Macro to run the cosmic ray simulation with multi-threading support
+
+# Set random seed
+/random/setSeeds 1234 5678
+
+# Set verbosity
+/run/verbose 1
+/event/verbose 0
+/tracking/verbose 0
+
+
+# Use multiple threads for faster simulation
+# This will be overridden by command line -t option if provided
+#/run/numberOfThreads 6
+
+# Run proton events with enhanced performance
+/run/beamOn 100

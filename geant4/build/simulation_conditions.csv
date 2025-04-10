@@ -1,0 +1,2 @@
+LayerIndex,AltitudeMin_km,AltitudeMax_km,Density_kg/m3,Temperature_K,Pressure_Pa,N2_fraction,CO2_fraction,CH4_fraction
+0,-10,10,9e-05,200,6000,0.750605,0,0
